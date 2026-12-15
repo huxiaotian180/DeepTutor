@@ -12,7 +12,7 @@ import os
 import re
 import shlex
 import threading
-from threading import Lock
+from threading import Lock, local
 import time
 from typing import Any, Literal
 import uuid
@@ -27,6 +27,20 @@ from deeptutor.partners.config.schema import DeliveryOverrides, StreamingSupport
 from deeptutor.partners.helpers import split_markdown_table_row
 
 FEISHU_AVAILABLE = importlib.util.find_spec("lark_oapi") is not None
+
+_lark_worker_loop = local()
+_lark_loop_install_lock = Lock()
+
+
+class _LarkWorkerLoop:
+    """Route the SDK's module-level loop to the current Feishu listener."""
+
+    def __init__(self, fallback: asyncio.AbstractEventLoop) -> None:
+        self._fallback = fallback
+
+    def __getattr__(self, name: str) -> Any:
+        loop = getattr(_lark_worker_loop, "loop", self._fallback)
+        return getattr(loop, name)
 
 
 def _card_aware_ws_client(base_client: type[Any], ws_module: Any) -> type[Any]:
@@ -641,18 +655,16 @@ class FeishuChannel(BaseChannel):
             **ws_kwargs,
         )
 
-        # Start WebSocket client in a separate thread with reconnect loop.
-        # A dedicated event loop is created for this thread and bound to the
-        # client as ``_own_loop``: CardAwareClient schedules every task on it,
-        # so partners sharing the process never fight over the SDK's
-        # module-level ``loop`` global ("This event loop is already running" /
-        # cross-loop task crashes with more than one Feishu channel).
+        # lark-oapi reads its module-level loop in start() and in its receive
+        # tasks. Replacing it with a raw loop makes concurrent channels race.
         def run_ws():
-            import time
-
             ws_loop = asyncio.new_event_loop()
             asyncio.set_event_loop(ws_loop)
             self._ws_loop = ws_loop
+            with _lark_loop_install_lock:
+                if not isinstance(ws_module.loop, _LarkWorkerLoop):
+                    ws_module.loop = _LarkWorkerLoop(ws_module.loop)
+            _lark_worker_loop.loop = ws_loop
             ws_client = self._ws_client
             ws_client._own_loop = ws_loop
             try:
@@ -679,6 +691,7 @@ class FeishuChannel(BaseChannel):
                 except Exception as e:  # noqa: BLE001 - teardown is best effort
                     logger.debug("Error shutting down Feishu WebSocket: {}", e)
                 self._ws_loop = None
+                del _lark_worker_loop.loop
                 ws_loop.close()
 
         self._ws_thread = threading.Thread(target=run_ws, daemon=True)

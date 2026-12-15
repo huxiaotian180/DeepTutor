@@ -108,7 +108,7 @@ const KIND_FEATURES: Record<string, KindFeatures> = {
     forwardImages: false,
   },
   antigravity: {
-    effort: true, // --effort low|medium|high
+    effort: true, // --effort low|medium|high|xhigh|max
     systemPrompt: true,
     permissionMode: true, // permissive modes map onto --dangerously-skip-permissions
     codexSandbox: false,
@@ -189,6 +189,7 @@ const DISPLAY_NAMES: Record<string, string> = {
   claude_code: "Claude Code",
   codex: "Codex",
   grok: "Grok CLI",
+  antigravity: "Antigravity CLI",
   kimi: "Kimi CLI",
   opencode: "opencode",
   mimo: "MiMo Code",
@@ -204,6 +205,10 @@ const SYSTEM_PROMPT_HINT: Record<string, Lang> = {
   grok: {
     zh: "通过 Grok CLI 的 rules 参数传入额外教学或委派指令。",
     en: "Additional teaching or delegation instructions are passed through Grok CLI's rules option.",
+  },
+  antigravity: {
+    zh: "Antigravity CLI 没有系统提示 flag——该指令会前缀在每个新会话的第一条消息上。",
+    en: "Antigravity CLI has no system-prompt flag — the instruction is prefixed to each new session's first message.",
   },
   claude_code: {
     zh: "追加到该智能体的系统提示（--append-system-prompt）。",
@@ -325,8 +330,7 @@ const APPROVALS: { value: string; label: Lang }[] = [
 
 export function SubagentSettingsEditor({ kind }: { kind: string }) {
   const { t, i18n } = useTranslation();
-  const zh = i18n.language?.toLowerCase().startsWith("zh");
-  const tr = useCallback((l: Lang) => (zh ? l.zh : t(l.en)), [zh, t]);
+  const tr = useCallback((l: Lang) => t(l.en), [t]);
 
   const [options, setOptions] = useState<SubagentBackendOptions | null>(null);
   const [liveConfig, setLiveConfig] = useState<SubagentBackendConfig>({
@@ -429,6 +433,21 @@ export function SubagentSettingsEditor({ kind }: { kind: string }) {
     [options, config.effort, save],
   );
 
+  const catalogSourceLabel = useMemo(() => {
+    switch (options?.catalog_source) {
+      case "sdk":
+        return tr({ zh: "来源：Claude Agent SDK", en: "Source: Claude Agent SDK" });
+      case "tui":
+        return tr({ zh: "来源：CLI /model 缓存", en: "Source: CLI /model cache" });
+      case "cache":
+        return tr({ zh: "来源：本地 CLI 缓存", en: "Source: local CLI cache" });
+      case "cli":
+        return tr({ zh: "来源：CLI 实时模型列表", en: "Source: live CLI model list" });
+      default:
+        return "";
+    }
+  }, [options?.catalog_source, tr]);
+
   const displayName = options?.display_name ?? DISPLAY_NAMES[kind] ?? kind;
 
   return (
@@ -439,7 +458,7 @@ export function SubagentSettingsEditor({ kind }: { kind: string }) {
           isRemote
             ? tr({
                 zh: "配置 chazuo 通过 HTTP 调用的远程 Hermes 网关、模型与运行参数。",
-                en: "Configure the remote Hermes gateway, model, and run parameters chazuo uses over HTTP.",
+                en: "Configure the remote Hermes gateway, model, and run parameters DeepTutor uses over HTTP.",
               })
             : t(
                 "Model, reasoning effort, and run parameters DeepTutor drives the local {{name}} with when consulting it. These override the CLI defaults; leave blank to keep the CLI's own default.",
@@ -532,18 +551,23 @@ export function SubagentSettingsEditor({ kind }: { kind: string }) {
                       en: "No model catalog is assumed. Enter a model supported by your Grok CLI; sync only detects the CLI again.",
                     })
                   : options.synced_at
-                    ? t("Last synced: {{when}}", {
+                    ? `${t("Last synced: {{when}}", {
                         when: formatTs(options.synced_at, i18n.language),
-                      })
-                    : isRemote
+                      })}${catalogSourceLabel ? ` · ${catalogSourceLabel}` : ""}`
+                    : options.catalog_source === "fallback"
                       ? tr({
-                          zh: "远程网关当前不提供模型枚举；可以留空使用网关默认值，或手动填写模型名。",
-                          en: "The remote gateway does not currently enumerate models here; use its default or enter a model name manually.",
+                          zh: "当前显示内置常用别名（未命中实时 SDK/缓存）；点击同步拉取当前账号可用模型。",
+                          en: "Showing built-in fallback aliases (no synced SDK/cache catalog yet); click Sync to pull your account's models.",
                         })
-                      : tr({
-                          zh: "该 CLI 无可枚举的模型接口，下方为常用别名，可自定义任意模型名。",
-                          en: "This CLI has no model-list API; below are the common aliases, and any model name is accepted.",
-                        })
+                      : isRemote
+                        ? tr({
+                            zh: "远程网关当前不提供模型枚举；可以留空使用网关默认值，或手动填写模型名。",
+                            en: "The remote gateway does not currently enumerate models here; use its default or enter a model name manually.",
+                          })
+                        : tr({
+                            zh: "该 CLI 无可枚举的模型接口，下方为常用别名，可自定义任意模型名。",
+                            en: "This CLI has no model-list API; below are the common aliases, and any model name is accepted.",
+                          })
               }
               control={
                 isRemote ? (
@@ -648,14 +672,14 @@ export function SubagentSettingsEditor({ kind }: { kind: string }) {
             title={tr({ zh: "模型", en: "Model" })}
             description={tr({
               zh: "chazuo 调用该智能体时使用的模型与推理强度。",
-              en: "The model and reasoning effort chazuo consults this agent with.",
+              en: "The model and reasoning effort DeepTutor consults this agent with.",
             })}
           >
             <SettingRow
               title={tr({ zh: "启用", en: "Enabled" })}
               description={tr({
                 zh: "关闭后，chazuo 不会在对话中调用该智能体。",
-                en: "When off, chazuo won't consult this agent in chat.",
+                en: "When off, DeepTutor won't consult this agent in chat.",
               })}
               control={
                 <Toggle
@@ -768,7 +792,7 @@ export function SubagentSettingsEditor({ kind }: { kind: string }) {
                 SYSTEM_PROMPT_HINT[kind] ?? SYSTEM_PROMPT_HINT.claude_code,
               )} ${tr({
                 zh: "留空则使用 chazuo 的默认委派提示。",
-                en: "Blank uses chazuo's default delegate instruction.",
+                en: "Blank uses DeepTutor's default delegate instruction.",
               })}`}
             >
               <div className="py-4">
@@ -794,7 +818,7 @@ export function SubagentSettingsEditor({ kind }: { kind: string }) {
             title={tr({ zh: "运行参数", en: "Run parameters" })}
             description={tr({
               zh: "chazuo 无人值守地驱动该智能体——默认值确保它不会卡在等待确认上。",
-              en: "chazuo drives the agent unattended — the defaults ensure it never stalls waiting for an approval prompt.",
+              en: "DeepTutor drives the agent unattended — the defaults ensure it never stalls waiting for an approval prompt.",
             })}
           >
             {features.permissionMode && (
@@ -944,7 +968,7 @@ export function SubagentSettingsEditor({ kind }: { kind: string }) {
                 title={tr({ zh: "转发图片", en: "Forward images" })}
                 description={tr({
                   zh: "允许 chazuo 把本轮对话中的图片附件转发给该智能体。",
-                  en: "Let chazuo forward image attachments from the chat turn to this agent.",
+                  en: "Let DeepTutor forward image attachments from the chat turn to this agent.",
                 })}
                 control={
                   <Toggle
