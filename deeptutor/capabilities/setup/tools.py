@@ -33,6 +33,7 @@ import json
 from typing import Any
 
 from deeptutor.core.tool_protocol import BaseTool, ToolDefinition, ToolParameter, ToolResult
+from deeptutor.services.brand import resolve_brand_name
 
 SETUP_TOOL_NAMES: tuple[str, ...] = (
     "inspect_setup",
@@ -70,7 +71,7 @@ class InspectSetupTool(BaseTool):
         return ToolDefinition(
             name="inspect_setup",
             description=(
-                "Read DeepTutor's own configuration: every setting you can "
+                f"Read {resolve_brand_name()}'s own configuration: every setting you can "
                 "change, its current value, the other values it accepts, what "
                 "changing it would cost, plus anything missing from this "
                 "install and any install/download jobs available. Call this "
@@ -165,7 +166,7 @@ class ApplySettingTool(BaseTool):
         return ToolDefinition(
             name="apply_setting",
             description=(
-                "Change one DeepTutor setting. The value must be one of the "
+                f"Change one {resolve_brand_name()} setting. The value must be one of the "
                 "options inspect_setup reported for that key. Settings that "
                 "can break the assistant (the chat and embedding models) are "
                 "connection-tested before anything is saved, and are left "
@@ -221,7 +222,7 @@ class RequestCredentialTool(BaseTool):
                 "must NEVER ask the user to type a secret into the chat and "
                 "must never handle one yourself: this shows the user a card "
                 "that opens the right settings page, where the value is "
-                "entered directly into DeepTutor. Call it, tell the user what "
+                f"entered directly into {resolve_brand_name()}. Call it, tell the user what "
                 "to do there, and continue once they say they are done."
             ),
             parameters=[

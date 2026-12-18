@@ -77,6 +77,7 @@ from deeptutor.runtime.agentic.tool_dispatch import (
 from deeptutor.runtime.agentic.usage import record_streamed_usage
 from deeptutor.runtime.registry.tool_registry import get_tool_registry
 from deeptutor.runtime.stream_bus import StreamBus
+from deeptutor.services.brand import resolve_brand_name
 from deeptutor.services.config import parse_language
 from deeptutor.services.config.loader import get_capability_params
 from deeptutor.services.llm import get_llm_config, prepare_multimodal_messages
@@ -1125,10 +1126,13 @@ class QuestionPipeline:
         ]
 
         call_id = new_call_id(f"quiz-reflect-iter-{iteration}-{tool_name or 'tool'}")
+        reflecting_label = self._t(
+            "labels.reflecting", default=f"{resolve_brand_name()} Reflecting..."
+        )
         meta = build_trace_metadata(
             call_id=call_id,
             phase=STAGE_EXPLORING,
-            label=self._t("labels.reflecting", default="chazuo Reflecting..."),
+            label=reflecting_label,
             call_kind="tool_result_reflection",
             trace_id=call_id,
             trace_role="reflection",
@@ -1139,7 +1143,7 @@ class QuestionPipeline:
         # Open the sub-trace card before the LLM stream starts so the panel
         # registers the "Reflecting..." node immediately.
         await stream.progress(
-            self._t("labels.reflecting", default="chazuo Reflecting..."),
+            reflecting_label,
             source=SOURCE,
             stage=STAGE_EXPLORING,
             metadata=merge_trace_metadata(

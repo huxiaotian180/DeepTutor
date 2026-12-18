@@ -200,8 +200,10 @@ def _lang(language: str) -> str:
 
 
 def _load_system_prompt(language: str) -> str:
+    from deeptutor.services.brand import apply_brand
+
     prompt = resources.files(__package__).joinpath("prompts", _lang(language), "system.md")
-    return prompt.read_text(encoding="utf-8").strip()
+    return apply_brand(prompt.read_text(encoding="utf-8").strip())
 
 
 def _protocol(language: str, prompts: dict[str, Any]) -> str:
@@ -218,8 +220,10 @@ def _load_notes(language: str) -> dict[str, Any]:
     if cached is not None:
         return cached
     try:
+        from deeptutor.services.brand import apply_brand
+
         text = resources.files(__package__).joinpath("prompts", lang, "notes.yaml")
-        data = yaml.safe_load(text.read_text(encoding="utf-8"))
+        data = apply_brand(yaml.safe_load(text.read_text(encoding="utf-8")))
     except Exception:
         logger.warning("failed to load setup notes (%s)", lang, exc_info=True)
         data = None
@@ -233,7 +237,9 @@ def _note(language: str, prompts: dict[str, Any], key: str, **values: str) -> st
     template = _prompt_text(prompts, ("setup", "notes", key)) or _prompt_text(
         _load_notes(language), (key,)
     )
-    template = template.strip()
+    from deeptutor.services.brand import apply_brand
+
+    template = apply_brand(template.strip())
     if not values or not template:
         return template
     try:

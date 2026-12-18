@@ -1,4 +1,5 @@
 import { apiFetch, apiUrl } from "@/lib/api";
+import { getBrandName } from "@/lib/brand";
 
 export type CodexReasoningModel = {
   model: string;
@@ -154,7 +155,7 @@ export async function requestCodex<T>(
     } catch {
       throw new CodexOAuthApiError(
         "invalid_response",
-        "chazuo returned an invalid Codex OAuth response.",
+        `${getBrandName()} returned an invalid Codex OAuth response.`,
       );
     }
   }

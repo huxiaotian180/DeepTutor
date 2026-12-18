@@ -10,6 +10,7 @@ import MotionProvider from "@/components/common/MotionProvider";
 import SettingsReturnTracker from "@/components/settings/SettingsReturnTracker";
 import { WorkspaceNavigation } from "@/components/workspaces/WorkspaceNavigation";
 import { AppShellProvider } from "@/context/AppShellContext";
+import { BrandProvider } from "@/i18n/BrandProvider";
 import { I18nClientBridge } from "@/i18n/I18nClientBridge";
 
 // Geist matches the public site (deeptutor.info) and stays crisp at the
@@ -53,17 +54,20 @@ const fontHangul = localFont({
 
 export const viewport: Viewport = { interactiveWidget: "resizes-content" };
 
-export const metadata: Metadata = {
-  title: "chazuo",
-  description: "Agent-native intelligent learning companion",
-  icons: {
-    icon: [
-      { url: "/brand/favicon-16x16.png", sizes: "16x16", type: "image/png" },
-      { url: "/brand/favicon-32x32.png", sizes: "32x32", type: "image/png" },
-    ],
-    apple: "/brand/apple-touch-icon.png",
-  },
-};
+export function generateMetadata(): Metadata {
+  const brand = process.env.DEEPTUTOR_BRAND_NAME?.trim() || "chazuo";
+  return {
+    title: brand,
+    description: "Agent-native intelligent learning companion",
+    icons: {
+      icon: [
+        { url: "/brand/favicon-16x16.png", sizes: "16x16", type: "image/png" },
+        { url: "/brand/favicon-32x32.png", sizes: "32x32", type: "image/png" },
+      ],
+      apple: "/brand/apple-touch-icon.png",
+    },
+  };
+}
 
 export default function RootLayout({
   children,
@@ -85,12 +89,14 @@ export default function RootLayout({
         suppressHydrationWarning
       >
         <AppShellProvider>
-          <SettingsReturnTracker />
-          <WorkspaceNavigation />
-          <MotionProvider>
-            <I18nClientBridge>{children}</I18nClientBridge>
-          </MotionProvider>
-          <ToastViewport />
+          <BrandProvider>
+            <SettingsReturnTracker />
+            <WorkspaceNavigation />
+            <MotionProvider>
+              <I18nClientBridge>{children}</I18nClientBridge>
+            </MotionProvider>
+            <ToastViewport />
+          </BrandProvider>
         </AppShellProvider>
       </body>
     </html>

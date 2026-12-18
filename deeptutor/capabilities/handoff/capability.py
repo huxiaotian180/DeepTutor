@@ -59,7 +59,7 @@ _PARTNER_DROPPED = frozenset(
 # user has not written their own in /settings. The consult default tells the
 # agent it is being questioned by DeepTutor; here it is talking to the user.
 _HANDOFF_INSTRUCTION = (
-    "You are answering the user directly inside their DeepTutor conversation, "
+    "You are answering the user directly inside their {brand} conversation, "
     "not in an interactive terminal. Your reply is shown to them as the answer. "
     "Work the request through, then answer clearly and completely. Do not wait "
     "for input; if something is ambiguous, state your assumption and proceed."
@@ -381,7 +381,9 @@ class HandoffCapability(TurnCapability):
         settings = load_subagent_settings()
         config = settings.backend(kind)
         if not config.system_prompt.strip():
-            config = replace(config, system_prompt=_HANDOFF_INSTRUCTION)
+            from deeptutor.services.brand import apply_brand
+
+            config = replace(config, system_prompt=apply_brand(_HANDOFF_INSTRUCTION))
         registry_key, session_id = _session(context, name)
         image_dir, images = (
             _stage_images(context) if getattr(config, "forward_images", False) else (None, [])

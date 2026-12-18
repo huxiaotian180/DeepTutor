@@ -46,6 +46,7 @@ from deeptutor.services.config.runtime_settings import (
     CHAT_ATTACHMENT_MAX_FILE_MB_RANGE,
     CHAT_ATTACHMENT_MAX_TOTAL_MB_RANGE,
     compute_ws_max_size,
+    get_brand_name,
 )
 from deeptutor.services.config.settings_draft import (
     get_settings_draft_service,
@@ -1020,11 +1021,12 @@ async def get_settings():
     if not user.is_admin:
         # Non-admins never see the catalog (provider URLs/keys); their model
         # choices come from /settings/llm-options (grant-filtered).
-        return {"ui": load_ui_settings()}
+        return {"ui": load_ui_settings(), "brand": get_brand_name()}
     from deeptutor.services.model_selection.tasks import task_kind_payload
 
     return {
         "ui": load_ui_settings(),
+        "brand": get_brand_name(),
         "catalog": redact_catalog_secrets(get_model_catalog_service().load()),
         "providers": _provider_choices(),
         "connection_targets": _connection_targets(),
@@ -2428,7 +2430,12 @@ async def get_ui_settings():
     it stays behind auth: read it from the ``ui`` key of GET /settings.
     """
     settings = load_ui_settings()
-    return {field: settings.get(field) for field in PRESESSION_UI_FIELDS}
+    return {
+        **{field: settings.get(field) for field in PRESESSION_UI_FIELDS},
+        # Deployment-wide brand name from system.json. Public so login/register
+        # and other pre-session pages can render the configured product name.
+        "brand": get_brand_name(),
+    }
 
 
 # Private: user-authored starting prompts must never enter the public /ui payload.
@@ -2735,7 +2742,7 @@ async def complete_tour(payload: TourCompletePayload | None = None):
 
     return {
         "status": "completed",
-        "message": "Configuration saved. chazuo will restart shortly.",
+        "message": f"Configuration saved. {get_brand_name()} will restart shortly.",
         "launch_at": launch_at,
         "redirect_at": redirect_at,
         "runtime": applied,

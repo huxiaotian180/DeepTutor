@@ -4,6 +4,7 @@
 // dev (frozen at 3cbecb2). Do not evolve this copy; the modern shell lives
 // in components/sidebar/SidebarShell.tsx.
 
+import { getBrandName } from "@/lib/brand";
 import { navigateTask } from "@/lib/workspace-scope";
 import Image from "next/image";
 import dynamic from "next/dynamic";
@@ -189,12 +190,12 @@ export function ClassicSidebarShell({
           <Link
             href="/"
             prefetch={false}
-            aria-label="chazuo"
+            aria-label={getBrandName()}
             className="flex items-center justify-center transition-opacity duration-150 group-hover/sb:opacity-0"
           >
             <Image
               src="/brand/color-logo.png"
-              alt="chazuo"
+              alt={getBrandName()}
               width={22}
               height={22}
               className="h-[22px] w-[22px] rounded-md"
@@ -259,14 +260,14 @@ export function ClassicSidebarShell({
         <Link href="/" prefetch={false} className="group flex items-center gap-1.5">
           <Image
             src="/brand/color-logo.png"
-            alt="chazuo"
+            alt={getBrandName()}
             width={22}
             height={22}
             className="h-[22px] w-[22px] transition-transform duration-200 group-hover:scale-105"
           />
           <Image
             src="/brand/color-word.png"
-            alt="chazuo"
+            alt={getBrandName()}
             width={1200}
             height={310}
             priority

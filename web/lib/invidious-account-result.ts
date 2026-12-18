@@ -1,3 +1,5 @@
+import { getBrandName } from "./brand";
+
 /** Static translation keys for safe callback outcomes; never render provider input. */
 export function invidiousAccountResultMessage(
   result: string | null,
@@ -18,7 +20,7 @@ export function invidiousAccountResultMessage(
     case "authorization_unavailable":
       return "The Invidious instance could not verify your account. Check the instance and reconnect.";
     case "authorization_login_required":
-      return "Your DeepTutor login expired during authorization. Sign in, then start a new Invidious connection.";
+      return `Your ${getBrandName()} login expired during authorization. Sign in, then start a new Invidious connection.`;
     case "authorization_failed":
       return "The account could not be connected. Please start a new connection.";
     default:

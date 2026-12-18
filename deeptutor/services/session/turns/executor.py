@@ -459,11 +459,13 @@ class TurnExecutor:
                     )
                 )
 
+            from deeptutor.services.brand import resolve_brand_name
+
             for record in pdf_records:
                 _attachment_progress(
                     str(record.get("id") or ""),
                     "received",
-                    "PDF uploaded to chazuo",
+                    f"PDF uploaded to {resolve_brand_name()}",
                 )
 
             attachment_records, document_texts = await parse_chat_pdf_attachments(

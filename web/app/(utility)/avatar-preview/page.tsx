@@ -4,20 +4,24 @@
 
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { getBrandName } from "@/lib/brand";
 
 import {
   SessionAvatar,
   type SessionMark,
 } from "@/components/sidebar/SessionAvatar";
 
-const TITLES = [
-  "chazuo 模型配置工作台",
-  "chazuo 侧边栏聊天历史重组",
-  "Thinking-orbs 集成到 chazuo",
-  "chazuo 模型配置集成逻辑",
-  "deeptutor.info 文档审查",
-  "New session",
-];
+function getPreviewTitles(): string[] {
+  const brand = getBrandName();
+  return [
+    `${brand} 模型配置工作台`,
+    `${brand} 侧边栏聊天历史重组`,
+    `Thinking-orbs 集成到 ${brand}`,
+    `${brand} 模型配置集成逻辑`,
+    "deeptutor.info 文档审查",
+    "New session",
+  ];
+}
 
 /**
  * The lifecycle a session actually walks: it runs, it finishes while you are
@@ -42,7 +46,7 @@ function SidebarMock({
 }) {
   return (
     <div className="w-[268px] rounded-xl border border-[var(--border)]/60 bg-[var(--card)]/40 p-2">
-      {TITLES.map((title, i) => (
+      {getPreviewTitles().map((title, i) => (
         <div
           key={title}
           className="group/session flex items-center gap-2.5 rounded-lg px-2 py-[7px] text-[13.5px] text-[var(--foreground)] transition-colors hover:bg-[var(--muted)]/50"
@@ -69,7 +73,7 @@ export default function AvatarPreview() {
 
   // Each row sits at a different point in the cycle, so every state and both
   // transitions are on screen at once.
-  const marks = TITLES.map(
+  const marks = getPreviewTitles().map(
     (_, i) => CYCLE[(phase + i) % CYCLE.length] ?? "idle",
   );
 

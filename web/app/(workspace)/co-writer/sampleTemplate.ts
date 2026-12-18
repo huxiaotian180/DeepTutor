@@ -1,6 +1,8 @@
+import { brandText } from "@/lib/brand";
+
 const FENCE = "```";
 
-export const CO_WRITER_SAMPLE_TEMPLATE = `# chazuo Co-Writer
+const CO_WRITER_SAMPLE_TEMPLATE_RAW = `# chazuo Co-Writer
 
 > chazuo's built-in writing canvas for notes, reports, tutorials, and AI-assisted drafts.
 
@@ -181,3 +183,7 @@ ${FENCE}
 
 ### End
 `;
+
+export function getCoWriterSampleTemplate(): string {
+  return brandText(CO_WRITER_SAMPLE_TEMPLATE_RAW);
+}

@@ -21,6 +21,10 @@ logger = logging.getLogger(__name__)
 
 DEFAULT_SYSTEM_SETTINGS: dict[str, Any] = {
     "version": 1,
+    # User-facing product name. Read by the web UI and prompt loader so a
+    # deployment can rebrand by editing system.json (or DEEPTUTOR_BRAND_NAME)
+    # and restarting, without rebuilding the frontend.
+    "brand_name": "chazuo",
     # About → Updates performs at most one release lookup per process/day.
     # Operators may disable even that explicit network boundary for offline or
     # audited deployments; DEEPTUTOR_VERSION_CHECK_ENABLED is the deployment
@@ -929,6 +933,7 @@ class RuntimeSettingsService:
         auth = self.load_auth()
         integrations = self.load_integrations()
         return {
+            "DEEPTUTOR_BRAND_NAME": system["brand_name"],
             "DEEPTUTOR_VERSION_CHECK_ENABLED": _bool_env(system["version_check_enabled"]),
             "DEEPTUTOR_STREAM_IDLE_TIMEOUT_SECONDS": str(system["llm_stream_idle_timeout_seconds"]),
             "BACKEND_PORT": str(system["backend_port"]),
@@ -1071,6 +1076,8 @@ class RuntimeSettingsService:
 
     def _apply_system_process_overrides(self, settings: dict[str, Any]) -> dict[str, Any]:
         payload = dict(settings)
+        if value := self._process_env_value("DEEPTUTOR_BRAND_NAME"):
+            payload["brand_name"] = value
         if value := self._process_env_value("DEEPTUTOR_VERSION_CHECK_ENABLED"):
             payload["version_check_enabled"] = value
         if value := self._process_env_value("BACKEND_PORT"):
@@ -1597,6 +1604,7 @@ class RuntimeSettingsService:
         guard_defaults = DEFAULT_SYSTEM_SETTINGS["security_guard"]
         return {
             "version": 1,
+            "brand_name": _string(settings.get("brand_name")) or "chazuo",
             "version_check_enabled": _coerce_bool(settings.get("version_check_enabled"), True),
             "backend_port": _coerce_port(settings.get("backend_port"), 8001),
             "backend_workers": _coerce_clamped_int(settings.get("backend_workers"), 1, 1, 64),
@@ -1750,6 +1758,11 @@ def ensure_runtime_settings_files() -> None:
 
 def load_system_settings() -> dict[str, Any]:
     return get_runtime_settings_service().load_system()
+
+
+def get_brand_name() -> str:
+    """Current user-facing product name (system.json + env override)."""
+    return _string(load_system_settings().get("brand_name")) or "chazuo"
 
 
 @dataclass(frozen=True)

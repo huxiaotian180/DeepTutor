@@ -35,8 +35,10 @@ class PartnerAuthoringCapability:
             return None
         lang = "zh" if str(language or "").lower().startswith("zh") else "en"
         filename = "system.md" if trigger == "explicit" else "heuristic.md"
+        from deeptutor.services.brand import apply_brand
+
         prompt = resources.files(__package__).joinpath("prompts", lang, filename)
-        return PromptBlock(self.name, prompt.read_text(encoding="utf-8").strip())
+        return PromptBlock(self.name, apply_brand(prompt.read_text(encoding="utf-8").strip()))
 
     def augment_kwargs(
         self,

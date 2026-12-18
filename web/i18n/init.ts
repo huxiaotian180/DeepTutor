@@ -2,6 +2,7 @@ import i18n, { type Resource } from "i18next";
 import { initReactI18next } from "react-i18next";
 
 import enApp from "@/locales/en/app.json";
+import { brandText, DEFAULT_BRAND_NAME } from "@/lib/brand";
 import { normalizeLanguage, type AppLanguage } from "./languages";
 
 export { APP_LANGUAGES, isAppLanguage, normalizeLanguage } from "./languages";
@@ -29,9 +30,13 @@ export function initI18n(language?: unknown) {
     nsSeparator: false,
     interpolation: {
       escapeValue: false,
+      defaultVariables: { brand: DEFAULT_BRAND_NAME },
     },
     returnEmptyString: false,
     returnNull: false,
+    // Untranslated keys fall back to the English source string; apply the
+    // runtime brand so residual "DeepTutor"/"chazuo" copy still follows it.
+    parseMissingKeyHandler: (key: string) => brandText(key),
   });
 
   _initialized = true;

@@ -68,8 +68,10 @@ def _file_lease(identity: str, *, exclusive: bool):
             if not kernel.LockFileEx(
                 native, 1 | (2 if exclusive else 0), 0, 1, 0, ctypes.byref(overlapped)
             ):
+                from deeptutor.services.brand import resolve_brand_name
+
                 raise ModuleLifecycleError(
-                    "Environment is in use. Stop chazuo before changing modules."
+                    f"Environment is in use. Stop {resolve_brand_name()} before changing modules."
                 )
             try:
                 yield
@@ -81,8 +83,10 @@ def _file_lease(identity: str, *, exclusive: bool):
             try:
                 fcntl.flock(handle, (fcntl.LOCK_EX if exclusive else fcntl.LOCK_SH) | fcntl.LOCK_NB)
             except BlockingIOError as exc:
+                from deeptutor.services.brand import resolve_brand_name
+
                 raise ModuleLifecycleError(
-                    "Environment is in use. Stop chazuo before changing modules."
+                    f"Environment is in use. Stop {resolve_brand_name()} before changing modules."
                 ) from exc
             try:
                 yield

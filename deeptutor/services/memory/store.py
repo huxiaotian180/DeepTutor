@@ -99,7 +99,9 @@ class MemoryStore:
             if body:
                 parts.append(body)
         if not parts:
-            return _NO_MEMORY
+            from deeptutor.services.brand import apply_brand, resolve_brand_name
+
+            return apply_brand(_NO_MEMORY, resolve_brand_name())
         return "\n\n---\n\n".join(parts) + "\n"
 
     # ── L2 / L3 write (manual paths) ──────────────────────────────────────

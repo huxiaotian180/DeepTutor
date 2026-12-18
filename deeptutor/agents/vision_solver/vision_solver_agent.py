@@ -43,12 +43,20 @@ class VisionSolverAgent(BaseAgent):
         # the user message so every call shares the same cached prefix.
         prompts_dir = Path(__file__).parent / "prompts"
         prompt_file = prompts_dir / "geogebra.md"
-        self._prompt = prompt_file.read_text(encoding="utf-8") if prompt_file.exists() else ""
+        from deeptutor.services.brand import apply_brand
+
+        self._prompt = (
+            apply_brand(prompt_file.read_text(encoding="utf-8"))
+            if prompt_file.exists()
+            else ""
+        )
         if not self._prompt:
             self.logger.warning("geogebra prompt missing: %s", prompt_file)
         # Shipped with the package (``**/*.md`` package data); no inline copy
         # to drift from it.
-        self._user_template = (prompts_dir / "geogebra_user.md").read_text(encoding="utf-8")
+        self._user_template = apply_brand(
+            (prompts_dir / "geogebra_user.md").read_text(encoding="utf-8")
+        )
 
     # ==================== Public API ====================
 

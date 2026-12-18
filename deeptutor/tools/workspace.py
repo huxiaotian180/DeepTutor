@@ -272,13 +272,16 @@ class WorkspaceExportTool(BaseTool):
         chinese = language.startswith("zh")
         allow_label = "仅此次允许" if chinese else "Allow once"
         deny_label = "拒绝" if chinese else "Deny"
+        from deeptutor.services.brand import resolve_brand_name
+
+        brand = resolve_brand_name()
         action = "覆盖" if request["overwrite"] else "复制"
         prompt = (
-            f"chazuo 请求将 `{request['source_path']}` {action}到 "
+            f"{brand} 请求将 `{request['source_path']}` {action}到 "
             f"`{request['destination_path']}`。是否仅允许这一次写入？"
             if chinese
             else (
-                f"chazuo requests one {'overwrite' if request['overwrite'] else 'copy'} from "
+                f"{brand} requests one {'overwrite' if request['overwrite'] else 'copy'} from "
                 f"`{request['source_path']}` to `{request['destination_path']}`. Allow this "
                 "single write?"
             )

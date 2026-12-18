@@ -38,7 +38,9 @@ def get_learning_prompts(language: str = "zh") -> dict[str, Any]:
     for candidate in candidates:
         path = _PROMPT_DIR / f"{candidate}.yaml"
         if path.exists():
-            return yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+            from deeptutor.services.brand import apply_brand
+
+            return apply_brand(yaml.safe_load(path.read_text(encoding="utf-8")) or {})
     return {}
 
 

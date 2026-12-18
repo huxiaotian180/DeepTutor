@@ -1,5 +1,6 @@
 "use client";
 
+import { getBrandName } from "@/lib/brand";
 import { navigateTask } from "@/lib/workspace-scope";
 import Image from "next/image";
 import dynamic from "next/dynamic";
@@ -304,8 +305,8 @@ export function SidebarShell({
         {/* The open sidebar's header, stood on end: the workspace (with its
             menu of settings and account), the way back out, then search. */}
         {bodySlot ? (
-          <Link href={brandHref} prefetch={false} aria-label="chazuo" className="dt-rail-brand">
-            <Image src="/brand/color-logo.png" alt="chazuo" width={22} height={22} className="h-[22px] w-[22px] rounded-md" />
+          <Link href={brandHref} prefetch={false} aria-label={getBrandName()} className="dt-rail-brand">
+            <Image src="/brand/color-logo.png" alt={getBrandName()} width={22} height={22} className="h-[22px] w-[22px] rounded-md" />
           </Link>
         ) : (
           <WorkspaceMenu compact accountSlot={renderedFooter} onNavigate={() => drawer?.close()} />
@@ -371,14 +372,14 @@ export function SidebarShell({
           <Link href={brandHref} prefetch={false} className="group flex items-center gap-1.5">
             <Image
               src="/brand/color-logo.png"
-              alt="chazuo"
+              alt={getBrandName()}
               width={22}
               height={22}
               className="h-[22px] w-[22px] transition-transform duration-200 group-hover:scale-105"
             />
             <Image
               src="/brand/color-word.png"
-              alt="chazuo"
+              alt={getBrandName()}
               width={1200}
               height={310}
               priority

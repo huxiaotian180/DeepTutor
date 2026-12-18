@@ -20,6 +20,7 @@ import uuid
 from deeptutor.core.context import WorkspaceRuntimeContext
 from deeptutor.multi_user.context import get_current_user
 from deeptutor.multi_user.paths import get_account_path_service as get_path_service
+from deeptutor.services.brand import resolve_brand_name
 from deeptutor.services.settings.interface_settings import atomic_update
 from deeptutor.services.workspace.catalog import WorkspaceCatalogMixin
 from deeptutor.services.workspace.models import WorkspaceBinding, WorkspaceError, WorkspaceItem
@@ -469,7 +470,11 @@ class ContentWorkspaceService(WorkspaceCatalogMixin):
             path not in {"", "."}
             and _INTERNAL_DIR in PurePosixPath(_normalise_relative(path)).parts
         ):
-            raise WorkspaceError("chazuo's internal workspace files are not listable.")
+            from deeptutor.services.brand import resolve_brand_name
+
+            raise WorkspaceError(
+                f"{resolve_brand_name()}'s internal workspace files are not listable."
+            )
         base = binding.root if path in {"", "."} else self.resolve(binding, path)
         if not base.is_dir():
             raise WorkspaceError("The requested workspace path is not a directory.")
@@ -531,7 +536,9 @@ class ContentWorkspaceService(WorkspaceCatalogMixin):
         if not candidate.is_file():
             raise WorkspaceError("The requested workspace path is not a file.")
         if _INTERNAL_DIR in PurePosixPath(_normalise_relative(path)).parts:
-            raise WorkspaceError("chazuo's internal workspace files are not readable.")
+            raise WorkspaceError(
+                f"{resolve_brand_name()}'s internal workspace files are not readable."
+            )
         start = max(0, int(offset))
         max_chars = max(1, min(int(limit), 100_000))
         try:
@@ -641,7 +648,9 @@ class ContentWorkspaceService(WorkspaceCatalogMixin):
         for raw in items:
             relative = _normalise_relative(str(raw.get("path") or ""))
             if _INTERNAL_DIR in PurePosixPath(relative).parts:
-                raise WorkspaceError("chazuo's internal workspace files cannot be presented.")
+                raise WorkspaceError(
+                    f"{resolve_brand_name()}'s internal workspace files cannot be presented."
+                )
             source = self.resolve(binding, relative)
             if not source.is_file():
                 raise WorkspaceError(f"Workspace item is not a file: {relative}")
@@ -720,7 +729,9 @@ class ContentWorkspaceService(WorkspaceCatalogMixin):
         if PurePosixPath(destination_relative).parts[0] == "outputs":
             raise WorkspaceError("Files already under outputs do not need export authorization.")
         if _INTERNAL_DIR in PurePosixPath(destination_relative).parts:
-            raise WorkspaceError("chazuo's internal workspace files cannot be overwritten.")
+            raise WorkspaceError(
+                f"{resolve_brand_name()}'s internal workspace files cannot be overwritten."
+            )
         self._assert_no_symlink_components(
             binding, destination_relative, operation="export destination"
         )

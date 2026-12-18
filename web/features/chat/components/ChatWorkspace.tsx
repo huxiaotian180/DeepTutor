@@ -7,6 +7,7 @@ import { useChatPartnerChoice } from "@/features/chat/controllers/useChatPartner
 import { ResourceReuseContext, useResourceReusePolicy } from "@/components/chat/home/ResourceReuse";
 import { retainedKnowledgeBases } from "@/lib/resource-reuse";
 import { connectedAgents, knowledgeBaseRef } from "@/lib/knowledge-helpers";
+import { getBrandName } from "@/lib/brand";
 import { navigateTask, scopedUrl } from "@/lib/workspace-scope";
 import { watchingRoute } from "@/lib/learning-routes";
 
@@ -2866,7 +2867,7 @@ export default function ChatWorkspace() {
                   <div className="w-full max-w-[960px] flex items-center justify-center gap-4">
                     <img
                       src="/brand/black-logo.png"
-                      alt="chazuo"
+                      alt={getBrandName()}
                       width={40}
                       height={40}
                       className="h-10 w-10 select-none dark:invert"

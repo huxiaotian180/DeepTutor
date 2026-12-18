@@ -6,6 +6,7 @@ import { ArrowUpRight, Bot, MessageCircle, Minus, Plus, UserRound, Users } from 
 import { useTranslation } from "react-i18next";
 import { agentGlyph, agentKindLabel } from "@/components/agents/agent-icons";
 import PartnerAvatar from "@/components/partners/PartnerAvatar";
+import { getBrandName } from "@/lib/brand";
 import { listPersonas, type PersonaInfo } from "@/lib/personas-api";
 import type { PartnerInfo } from "@/lib/partners-api";
 import type { PartnerGroup } from "@/lib/partner-groups-api";
@@ -205,7 +206,7 @@ function AnswerList({
         )}
         {answerers && (
           <TraySection title={t("composer.tray.whoAnswers")} hint={t("composer.tray.whoAnswersHint")}>
-            {(matches("chazuo") || matches("DeepTutor")) && (
+            {(matches("chazuo") || matches("DeepTutor") || matches(getBrandName())) && (
               <TrayOption
                 selected={!answerers.value}
                 onSelect={() => pick(null)}

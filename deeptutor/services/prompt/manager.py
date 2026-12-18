@@ -10,6 +10,7 @@ from typing import Any
 import yaml
 
 from deeptutor.runtime.home import PACKAGE_ROOT
+from deeptutor.services.brand import apply_brand, resolve_brand_name
 from deeptutor.services.config import parse_language
 from deeptutor.services.prompt.shared import clear_shared_cache, expand_shared
 
@@ -78,6 +79,9 @@ class PromptManager:
         """
         lang_code = parse_language(language)
         cache_key = self._build_cache_key(module_name, agent_name, lang_code, subdirectory)
+        brand = resolve_brand_name()
+        if brand:
+            cache_key = f"{cache_key}@{brand}"
 
         if cache_key in self._cache:
             return self._cache[cache_key]
@@ -124,7 +128,7 @@ class PromptManager:
                         continue
                     # Outside the try: a broken {{shared:...}} marker is a bug
                     # in the pack and must not silently load another language.
-                    return expand_shared(data, lang)
+                    return apply_brand(expand_shared(data, lang))
 
         print(f"Warning: No prompt file found for {module_name}/{agent_name}")
         return {}
@@ -247,6 +251,9 @@ class PromptManager:
         """Force reload prompts, bypassing cache."""
         lang_code = parse_language(language)
         cache_key = self._build_cache_key(module_name, agent_name, lang_code, subdirectory)
+        brand = resolve_brand_name()
+        if brand:
+            cache_key = f"{cache_key}@{brand}"
 
         if cache_key in self._cache:
             del self._cache[cache_key]

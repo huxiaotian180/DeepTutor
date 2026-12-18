@@ -75,11 +75,13 @@ def _is_admin() -> bool:
 def can_write(scope: Scope) -> AccessDecision:
     """Decide whether the current turn may write a row of the given scope."""
     if _is_partner_turn():
+        from deeptutor.services.brand import resolve_brand_name
+
         return AccessDecision(
             allowed=False,
             reason=(
                 "Configuration cannot be changed from a partner conversation. "
-                "The owner can make this change in DeepTutor directly."
+                f"The owner can make this change in {resolve_brand_name()} directly."
             ),
         )
     if scope == "personal":

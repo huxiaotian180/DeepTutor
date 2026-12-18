@@ -46,7 +46,7 @@ test("clientEditionLabel names each desktop edition", () => {
   );
   assert.equal(
     clientEditionLabel("1.7.1", `${SHELL} (Linux; x64)`),
-    "Open DeepTutor for Linux v1.7.1",
+    "Open chazuo for Linux v1.7.1",
   );
 });
 
@@ -73,7 +73,7 @@ test("clientEditionLabel still recognises 1.7.0 shells", () => {
   );
   assert.equal(
     clientEditionLabel("1.7.0", `${SHELL} (Linux)`),
-    "Open DeepTutor for Linux v1.7.0",
+    "Open chazuo for Linux v1.7.0",
   );
 });
 

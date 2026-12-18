@@ -29,7 +29,7 @@ logger = logging.getLogger(__name__)
 OnEvent = Callable[[dict[str, Any]], Awaitable[None]]
 
 _PROMPTS_DIR = Path(__file__).parent.parent / "prompts"
-_PROMPT_CACHE: dict[tuple[str, str], dict[str, str]] = {}
+_PROMPT_CACHE: dict[tuple[str, str, str], dict[str, str]] = {}
 
 
 _META_CACHE: dict[str, dict[str, Any]] = {}
@@ -38,7 +38,10 @@ _META_CACHE: dict[str, dict[str, Any]] = {}
 def load_prompt(name: str, language: str) -> dict[str, str]:
     """Load and cache one prompt YAML by name + language (en/zh)."""
     lang = _lang_code(language)
-    key = (lang, name)
+    from deeptutor.services.brand import apply_brand, resolve_brand_name
+
+    brand = resolve_brand_name()
+    key = (lang, name, brand)
     cached = _PROMPT_CACHE.get(key)
     if cached is not None:
         return cached
@@ -46,7 +49,10 @@ def load_prompt(name: str, language: str) -> dict[str, str]:
     data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
     if not isinstance(data, dict) or "system" not in data or "user" not in data:
         raise RuntimeError(f"prompt {path} missing 'system'/'user' keys")
-    _PROMPT_CACHE[key] = {"system": data["system"], "user": data["user"]}
+    _PROMPT_CACHE[key] = {
+        "system": apply_brand(data["system"], brand),
+        "user": apply_brand(data["user"], brand),
+    }
     return _PROMPT_CACHE[key]
 
 

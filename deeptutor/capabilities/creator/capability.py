@@ -51,8 +51,12 @@ class CreatorCapability:
         if kind is None:
             return None
         lang = _lang(language)
+        from deeptutor.services.brand import apply_brand
+
         prompt_file = resources.files(__package__).joinpath("prompts", lang, f"{kind.key}.md")
-        return PromptBlock(self.name, prompt_file.read_text(encoding="utf-8").strip())
+        return PromptBlock(
+            self.name, apply_brand(prompt_file.read_text(encoding="utf-8").strip())
+        )
 
     def runtime_snapshot(
         self,
