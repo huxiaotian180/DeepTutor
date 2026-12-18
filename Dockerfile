@@ -108,8 +108,15 @@ ENV PATH="/root/.cargo/bin:${PATH}"
 # Copy requirements and install Python dependencies
 COPY requirements/ ./requirements/
 COPY requirements.txt ./
-RUN pip install --upgrade pip && \
-    pip install -r requirements.txt
+
+# Optional PyPI mirror for slow/restricted networks. Empty by default so
+# builds stay portable; override with
+#   --build-arg PIP_INDEX_URL=https://pypi.tuna.tsinghua.edu.cn/simple
+ARG PIP_INDEX_URL=""
+RUN pip install --upgrade pip --timeout 120 --retries 10 && \
+    pip install --timeout 120 --retries 10 \
+        ${PIP_INDEX_URL:+--index-url ${PIP_INDEX_URL}} \
+        -r requirements.txt
 
 # ============================================
 # Stage 3: Shared Runtime Base
@@ -601,7 +608,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 # Install development Python packages
-RUN pip install --no-cache-dir \
+# Same optional mirror as python-base; see that stage for usage.
+ARG PIP_INDEX_URL=""
+RUN pip install --no-cache-dir --timeout 120 --retries 10 \
+    ${PIP_INDEX_URL:+--index-url ${PIP_INDEX_URL}} \
     pre-commit \
     black \
     ruff
