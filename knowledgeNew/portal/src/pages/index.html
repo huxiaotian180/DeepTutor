@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>今天想弄懂什么？ · 知识库</title>
+  <meta name="description" content="跨书的知识库：书架、搜索、方法库">
+  <link rel="stylesheet" href="/styles/tokens.css">
+  <link rel="stylesheet" href="/styles/base.css">
+  <link rel="stylesheet" href="/styles/review.css">
+  <link rel="stylesheet" href="/styles/search.css">
+</head>
+<body>
+  <nav class="topnav">
+    <a href="/" class="brand"><svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 5.2A2.2 2.2 0 0 1 5.2 3H10v18H5.2A2.2 2.2 0 0 1 3 18.8V5.2Z" fill="currentColor" opacity=".3"/><path d="M12.6 3h6.2A2.2 2.2 0 0 1 21 5.2v13.6A2.2 2.2 0 0 1 18.8 21h-6.2V3Z" fill="currentColor" opacity=".62"/></svg>知识库</a>
+    <div class="nav-links">
+      <a href="/" class="active">书架</a>
+      <a href="/methods/">方法库</a>
+      <a href="/glossary/">术语库</a>
+      <a href="/review/">自检</a>
+      <a href="/library/">资料库</a>
+    </div>
+  </nav>
+
+  <main class="home-main">
+    <section class="home-hero">
+      <div class="hero-main">
+        <h1>今天想弄懂什么？</h1>
+        <p class="hero-lede"><span id="hero-lede">已整理 {{BOOK_COUNT}} 本书，按问题帮你找答案。</span></p>
+      </div>
+    </section>
+
+    <section class="home-search" id="home-search" hidden aria-live="polite">
+      <div class="home-search-head">
+        <div class="search-meta" id="home-search-meta"></div>
+        <button type="button" class="home-search-clear" id="home-search-clear">清除搜索</button>
+      </div>
+      <div id="home-search-results"></div>
+    </section>
+
+    <div id="browse">
+    <section class="review-strip" id="resume-strip" hidden>
+      <div class="rs-text">继续阅读 <b id="resume-book">上次那本</b></div>
+      <a class="btn-primary rs-cta" id="resume-link" href="/">接着读 →</a>
+    </section>
+
+    <section class="review-strip" id="review-strip" hidden>
+      <div class="rs-text">今日待复习 <b id="review-due">0</b> 张</div>
+      <a class="btn-primary rs-cta" href="/review/">开始复习 →</a>
+    </section>
+
+    <section class="filter-bar" id="filter-bar">
+      <span class="label">系列</span>
+      <span class="filter-count" id="filter-count" aria-live="polite"></span>
+      <!-- 标签由 home.js 动态注入 -->
+    </section>
+
+    <div class="shelf-viewport" id="shelf-viewport">
+      <section class="shelf" id="shelf">
+        <div class="loading">正在加载书架…</div>
+      </section>
+    </div>
+
+    <nav class="shelf-pager" id="shelf-pager" hidden aria-label="书架翻页">
+      <button type="button" class="shelf-arrow" data-step="-1" aria-label="上一组"></button>
+      <span class="shelf-pos" id="shelf-pos" aria-live="polite"></span>
+      <button type="button" class="shelf-arrow" data-step="1" aria-label="下一组"></button>
+    </nav>
+    </div>
+
+    <footer class="home-foot" id="home-foot" hidden>
+      <p id="foot-stats"></p>
+    </footer>
+  </main>
+
+  <script type="module" src="/scripts/home.js"></script>
+  <script type="module" src="/scripts/command-palette.js"></script>
+</body>
+</html>

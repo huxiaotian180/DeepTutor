@@ -1,0 +1,173 @@
+/* search.css — 全局搜索页样式 */
+
+/* 结果页同样收一档宽度，居中显示 */
+.search-main {
+  max-width: var(--max-w-list, 1000px);
+}
+
+.search-hero {
+  padding: 0 0 var(--sp-5);
+  border-bottom: 1px solid var(--line);
+  margin-bottom: var(--sp-5);
+}
+.search-hero h1 {
+  font-family: var(--font-display);
+  font-size: 40px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  margin: 0 0 var(--sp-4);
+}
+/* 搜索框复用 base.css 的 .search-box，与首页保持同一套尺寸、边距与字号 */
+
+.search-meta {
+  margin-top: var(--sp-3);
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+
+/* 类型筛选与首页、路线页共用 base.css 的 .filter-bar 与 .tag-chip */
+
+/* 热门搜索 */
+.hot-searches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  align-items: center;
+  margin-top: var(--sp-4);
+}
+.hot-searches .label {
+  font-size: 13px;
+  color: var(--ink-muted);
+  margin-right: var(--sp-1);
+}
+.hot-chip {
+  padding: 5px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: 13px;
+  color: var(--ink-soft);
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.15s ease;
+}
+.hot-chip:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+/* 结果按书分组 */
+.result-group {
+  margin-bottom: var(--sp-6);
+}
+.result-group-header {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-3);
+  padding-bottom: var(--sp-2);
+  border-bottom: 1px solid var(--line);
+}
+.result-group-header .dot {
+  width: 10px; height: 10px; border-radius: 50%;
+}
+.result-group-header .book-title {
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.result-group-header .book-title a { color: var(--ink); }
+.result-group-header .book-title a:hover { color: var(--accent); }
+.result-group-header .count {
+  font-size: 12px;
+  color: var(--ink-muted);
+  margin-left: auto;
+}
+
+.result-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+.result-item {
+  padding: var(--sp-4);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.result-item:hover {
+  border-color: var(--line-strong);
+  box-shadow: var(--sh-1);
+}
+.result-item .top-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-2);
+  flex-wrap: wrap;
+}
+.type-badge {
+  font-size: 11px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.type-badge.glossary   { background: var(--badge-glossary-bg); color: var(--badge-glossary-ink); }
+.type-badge.unit       { background: var(--badge-unit-bg); color: var(--badge-unit-ink); }
+.type-badge.framework  { background: var(--badge-framework-bg); color: var(--badge-framework-ink); }
+.type-badge.rule       { background: var(--badge-rule-bg);  color: var(--badge-rule-ink); }
+.type-badge.methodology{ background: var(--badge-methodology-bg); color: var(--badge-methodology-ink); }
+
+.result-item .title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.result-item .snippet {
+  font-size: 13px;
+  color: var(--ink-soft);
+  line-height: 1.65;
+  margin: var(--sp-1) 0 var(--sp-3);
+}
+.result-item mark {
+  background: rgba(var(--signal-rgb), 0.35);
+  color: var(--ink);
+  padding: 0 2px;
+  border-radius: 2px;
+  font-weight: 600;
+}
+.result-item .links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-3);
+  font-size: 12px;
+}
+.result-item .links a {
+  color: var(--accent);
+}
+.result-item .links a:hover { text-decoration: underline; }
+
+/* 空/错误状态 */
+.search-empty {
+  text-align: center;
+  padding: var(--sp-8) var(--sp-5);
+  color: var(--ink-muted);
+}
+.search-empty .big { font-size: 18px; margin-bottom: var(--sp-3); color: var(--ink-soft); }
+.search-empty .tip { font-size: 14px; }
+
+@media (max-width: 720px) {
+  .search-hero h1 { font-size: 30px; }
+  .hot-chip {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 0 14px;
+  }
+  .search-box button { min-height: 44px; }
+}

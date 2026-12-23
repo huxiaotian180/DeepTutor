@@ -1,0 +1,10 @@
+{
+  "id": "management-l3",
+  "order": 2,
+  "title": "管理L3",
+  "eyebrow": "系列课 · 12 讲",
+  "subtitle": "管理，团队管理：围绕目标分工沟通、激励协调，带队完成任务。",
+  "lede": "团队管理是指围绕共同目标，通过合理分工、有效沟通、激励协调与绩效反馈，带领成员协作高效完成任务的管理过程。",
+  "tags": ["领导力", "管理" , "团队管理"],
+  "books": ["he-management-goal-oriented","he-management-operating-vs-management-goals","he-management-personal-team-goal-alignment"]
+}

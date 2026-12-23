@@ -1,0 +1,1170 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>让AI战略雄心匹配组织现实</title>
+  <meta name="description" content="AI 转型的三道坎：紧迫感陷阱、认知鸿沟与微观生产力陷阱，以及从目的、组织与流程三方面跨越它们的方法。">
+  <!--
+    阅读总结页模板（由 reading-summary-page skill 提供）
+    使用方式：每篇材料单独建文件夹，复制为 <slug>/<slug>.html（<slug> 为标题对应的英文语义短名），替换所有双花括号占位符，删除不适用模块。
+    原则卡默认 3 张，可复制或删除整段 article.principle；行动清单同理。
+    侧栏清单默认 4 项，原文明确编号的清单应保留全部条目，按需增删 <li>。
+    完成后确认页面源码中不再出现双花括号占位符，再运行 scripts/check_page.py 和 scripts/fact_check.py。
+  -->
+  <style>
+    :root {
+      --paper: #f6f2ea;
+      --paper-deep: #ece5d8;
+      --ink: #1f2a24;
+      --ink-soft: #3d493f;
+      --muted: #56635a;
+      --accent: #a64b24;
+      --accent-soft: #f3e2d6;
+      --green: #22423a;
+      --green-soft: #e7efe9;
+      --gold: #d9b48f;
+      --line: rgba(31, 42, 36, 0.14);
+      --serif: "Songti SC", "Noto Serif SC", "Source Han Serif SC", "STSong", Georgia, serif;
+      --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--sans);
+      line-height: 1.85;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    .read-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 60;
+      height: 3px;
+      width: 0;
+      background: linear-gradient(90deg, var(--accent), var(--gold));
+      transition: width 0.12s linear;
+    }
+
+    /* ---------- Hero ---------- */
+    .hero {
+      position: relative;
+      overflow: hidden;
+      background: radial-gradient(120% 140% at 85% 10%, #305c4e 0%, #1d332c 46%, #172620 100%);
+      color: #f4efe6;
+      padding: clamp(68px, 9vw, 112px) 24px clamp(56px, 7vw, 88px);
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+      background-size: 72px 72px;
+      -webkit-mask-image: radial-gradient(72% 82% at 72% 28%, #000 0%, transparent 76%);
+      mask-image: radial-gradient(72% 82% at 72% 28%, #000 0%, transparent 76%);
+      pointer-events: none;
+    }
+
+    .hero-art {
+      position: absolute;
+      right: -90px;
+      top: -80px;
+      width: min(640px, 66vw);
+      opacity: 0.65;
+      pointer-events: none;
+    }
+
+    .hero-inner {
+      position: relative;
+      z-index: 1;
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+
+    .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin: 0;
+      font-size: 0.78rem;
+      letter-spacing: 0.24em;
+      color: var(--gold);
+      text-transform: uppercase;
+    }
+    .eyebrow::before {
+      content: "";
+      width: 34px;
+      height: 1px;
+      background: var(--gold);
+      opacity: 0.8;
+    }
+
+    .hero h1 {
+      margin: 26px 0 0;
+      font-family: var(--serif);
+      font-weight: 700;
+      font-size: clamp(2.35rem, 6vw, 4.5rem);
+      line-height: 1.16;
+      letter-spacing: 0.015em;
+      color: #f8f4eb;
+    }
+    .hero h1 em {
+      font-style: normal;
+      color: var(--gold);
+    }
+
+    .lede {
+      max-width: 640px;
+      margin: 26px 0 0;
+      font-size: clamp(1rem, 1.4vw, 1.1rem);
+      line-height: 1.95;
+      color: rgba(244, 239, 230, 0.8);
+    }
+
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px 44px;
+      max-width: 820px;
+      margin: 42px 0 0;
+      padding: 26px 0 0;
+      border-top: 1px solid rgba(255, 255, 255, 0.16);
+      list-style: none;
+    }
+    .hero-meta li {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+    .hero-meta strong {
+      font-family: var(--serif);
+      font-size: 1.55rem;
+      font-weight: 700;
+      line-height: 1;
+      color: var(--gold);
+    }
+    .hero-meta span {
+      font-size: 0.84rem;
+      color: rgba(244, 239, 230, 0.74);
+      letter-spacing: 0.02em;
+    }
+
+    .hero-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 36px;
+      padding: 11px 24px;
+      border: 1px solid rgba(217, 180, 143, 0.55);
+      border-radius: 999px;
+      color: #f4efe6;
+      font-size: 0.88rem;
+      letter-spacing: 0.06em;
+      text-decoration: none;
+      transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+    .hero-cta:hover,
+    .hero-cta:focus-visible {
+      background: var(--gold);
+      border-color: var(--gold);
+      color: #1d332c;
+      outline: none;
+    }
+    .hero-cta .arrow { transition: transform 0.2s ease; }
+    .hero-cta:hover .arrow { transform: translateY(2px); }
+
+    /* ---------- Layout ---------- */
+    main {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    section {
+      padding: clamp(56px, 8vw, 88px) 0 0;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      gap: 16px;
+    }
+    .section-head .index {
+      font-family: var(--serif);
+      font-size: 0.95rem;
+      color: var(--accent);
+      letter-spacing: 0.12em;
+      flex-shrink: 0;
+    }
+    .section-head h2 {
+      margin: 0;
+      font-family: var(--serif);
+      font-size: clamp(1.65rem, 3.4vw, 2.3rem);
+      font-weight: 700;
+      line-height: 1.3;
+      letter-spacing: 0.01em;
+    }
+
+    .section-intro {
+      max-width: 700px;
+      margin: 14px 0 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+      line-height: 1.95;
+    }
+
+    /* ---------- 01 Shift ---------- */
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+      margin-top: 34px;
+    }
+    .stat-card {
+      padding: 30px 28px;
+      background: #fffdf8;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+    }
+    .stat-card .figure {
+      font-family: var(--serif);
+      font-size: clamp(2.1rem, 4vw, 2.9rem);
+      font-weight: 700;
+      line-height: 1.1;
+      color: var(--accent);
+    }
+    .stat-card .figure small {
+      font-size: 0.45em;
+      font-weight: 400;
+      letter-spacing: 0.04em;
+      margin-left: 4px;
+    }
+    .stat-card h3 {
+      margin: 14px 0 0;
+      font-size: 1.05rem;
+      font-weight: 600;
+    }
+    .stat-card p {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+      line-height: 1.85;
+    }
+    .stat-card p.stat-source {
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--line);
+      font-size: 0.78rem;
+      line-height: 1.7;
+    }
+
+    .timeline-compare {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+      margin-top: 20px;
+    }
+    .tl-panel {
+      padding: 28px 28px 24px;
+      background: #fffdf8;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+    }
+    .tl-panel.now { background: var(--green-soft); border-color: rgba(34, 66, 58, 0.18); }
+    .tl-tag {
+      display: inline-block;
+      padding: 3px 12px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.74rem;
+      letter-spacing: 0.14em;
+    }
+    .tl-panel.now .tl-tag { background: rgba(34, 66, 58, 0.12); color: var(--green); }
+    .tl-panel h3 {
+      margin: 14px 0 0;
+      font-family: var(--serif);
+      font-size: 1.3rem;
+      font-weight: 700;
+    }
+    .tl-panel > p {
+      margin: 12px 0 0;
+      color: var(--muted);
+      font-size: 0.86rem;
+      line-height: 1.8;
+    }
+
+    .tl-track {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      margin: 26px 0 4px;
+    }
+    .tl-track::before {
+      content: "";
+      position: absolute;
+      left: 14%;
+      right: 14%;
+      top: 6px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--line) 14%, var(--line) 86%, transparent);
+    }
+    .tl-step {
+      position: relative;
+      padding-top: 26px;
+      text-align: center;
+      font-size: 0.86rem;
+      color: var(--ink-soft);
+    }
+    .tl-step::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: var(--paper);
+      border: 2px solid var(--accent);
+    }
+
+    /* 只标出阶段名称，不画长度：模板里没有真实数据，不做看似量化的条形 */
+    .tl-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 20px 0 4px;
+    }
+    .tl-chip {
+      padding: 4px 13px;
+      border-radius: 999px;
+      background: rgba(34, 66, 58, 0.1);
+      color: var(--green);
+      font-size: 0.82rem;
+      letter-spacing: 0.04em;
+    }
+
+    .pull {
+      position: relative;
+      margin: 36px 0 0;
+      padding: 4px 0 4px 26px;
+      border-left: 2px solid var(--accent);
+      font-family: var(--serif);
+      font-size: clamp(1.1rem, 2vw, 1.3rem);
+      font-weight: 600;
+      line-height: 1.75;
+      color: var(--ink);
+    }
+    .pull::before {
+      content: "“";
+      position: absolute;
+      left: 10px;
+      top: -22px;
+      font-family: Georgia, serif;
+      font-size: 3rem;
+      color: var(--accent);
+      opacity: 0.35;
+    }
+
+    /* ---------- 02 Principles ---------- */
+    .principles-intro {
+      display: flex;
+      gap: 18px;
+      margin-top: 26px;
+      padding: 18px 22px;
+      background: var(--paper-deep);
+      border-radius: 14px;
+      font-size: 0.9rem;
+      color: var(--ink-soft);
+      line-height: 1.85;
+    }
+    .principles-intro .mark {
+      font-family: var(--serif);
+      font-size: 1.5rem;
+      color: var(--accent);
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .principle {
+      --pc: var(--accent);
+      margin-top: 24px;
+      padding: clamp(24px, 4vw, 36px);
+      background: #fffdf8;
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      box-shadow: 0 1px 0 rgba(31, 42, 36, 0.03);
+    }
+    .principle.p2 { --pc: #2f5d50; }
+    .principle.p3 { --pc: #7c5f26; }
+
+    .p-head {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+    .p-num {
+      font-family: var(--serif);
+      font-size: clamp(2rem, 4vw, 2.7rem);
+      font-weight: 700;
+      line-height: 1;
+      color: var(--pc);
+      flex-shrink: 0;
+    }
+    .p-title h3 {
+      margin: 0;
+      font-family: var(--serif);
+      font-size: clamp(1.4rem, 2.6vw, 1.8rem);
+      font-weight: 700;
+      line-height: 1.3;
+    }
+    .p-sub {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.86rem;
+      letter-spacing: 0.08em;
+    }
+
+    .p-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 32px;
+      margin-top: 22px;
+      padding-top: 24px;
+      border-top: 1px dashed var(--line);
+    }
+
+    .p-question {
+      margin: 0;
+      font-family: var(--serif);
+      font-size: clamp(1.1rem, 1.9vw, 1.28rem);
+      font-weight: 700;
+      line-height: 1.65;
+      color: var(--pc);
+    }
+    .p-main > p:not(.p-question):not(.p-note) {
+      margin: 14px 0 0;
+      color: var(--ink-soft);
+      font-size: 0.93rem;
+      line-height: 1.95;
+    }
+
+    .shift {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: stretch;
+      gap: 10px;
+      margin: 20px 0 0;
+    }
+    .shift-box {
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 0.86rem;
+      line-height: 1.65;
+    }
+    .shift-box span {
+      display: block;
+      margin-bottom: 3px;
+      font-size: 0.7rem;
+      letter-spacing: 0.14em;
+      color: var(--muted);
+    }
+    .shift-from {
+      background: rgba(31, 42, 36, 0.045);
+      color: var(--muted);
+    }
+    .shift-to {
+      background: var(--green-soft);
+      color: var(--ink);
+      border: 1px solid rgba(34, 66, 58, 0.14);
+    }
+    .shift-to span { color: var(--pc); }
+    .shift-arrow {
+      align-self: center;
+      color: var(--pc);
+      font-size: 1.1rem;
+      font-weight: 600;
+    }
+
+    .p-note {
+      margin: 18px 0 0;
+      padding-left: 14px;
+      border-left: 2px solid var(--pc);
+      color: var(--muted);
+      font-size: 0.88rem;
+      line-height: 1.85;
+    }
+
+    .p-side {
+      padding: 22px 20px;
+      background: #f5efe4;
+      border-radius: 16px;
+      align-self: start;
+    }
+    .p-side h4 {
+      margin: 0 0 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--pc);
+    }
+    .p-side ul {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .p-side li {
+      position: relative;
+      padding-left: 17px;
+      margin-bottom: 10px;
+      font-size: 0.87rem;
+      line-height: 1.75;
+      color: var(--ink-soft);
+    }
+    .p-side li:last-child { margin-bottom: 0; }
+    .p-side li::before {
+      content: "";
+      position: absolute;
+      left: 2px;
+      top: 0.68em;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--pc);
+      opacity: 0.75;
+    }
+
+    /* ---------- 03 Compare ---------- */
+    .table-wrap {
+      margin-top: 32px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: #fffdf8;
+    }
+    table {
+      width: 100%;
+      min-width: 620px;
+      border-collapse: collapse;
+    }
+    thead th {
+      padding: 16px 18px;
+      text-align: left;
+      font-size: 0.76rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      color: var(--muted);
+      border-bottom: 1px solid var(--line);
+      background: rgba(31, 42, 36, 0.025);
+    }
+    thead th:last-child { color: var(--green); background: rgba(34, 66, 58, 0.07); }
+    tbody th,
+    tbody td {
+      padding: 18px;
+      text-align: left;
+      vertical-align: top;
+      font-size: 0.9rem;
+      line-height: 1.8;
+      border-bottom: 1px solid var(--line);
+      font-weight: 400;
+      color: var(--ink-soft);
+    }
+    tbody tr:last-child th,
+    tbody tr:last-child td { border-bottom: 0; }
+    tbody th {
+      width: 19%;
+      font-family: var(--serif);
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+    tbody td:last-child {
+      width: 41%;
+      background: rgba(34, 66, 58, 0.07);
+      color: var(--ink);
+    }
+    .mobile-hint {
+      display: none;
+      margin: 10px 0 0;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    /* ---------- 04 Actions ---------- */
+    .action-panel {
+      margin-top: 34px;
+      padding: clamp(26px, 4.5vw, 48px);
+      border-radius: 26px;
+      background: radial-gradient(130% 120% at 90% 0%, #2f5a4c 0%, #1d332c 55%, #182822 100%);
+      color: #f4efe6;
+    }
+    .action-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .action-top h3 {
+      margin: 0;
+      font-family: var(--serif);
+      font-size: clamp(1.35rem, 2.6vw, 1.75rem);
+      font-weight: 700;
+    }
+    .action-top p {
+      margin: 8px 0 0;
+      font-size: 0.88rem;
+      color: rgba(244, 239, 230, 0.78);
+      max-width: 520px;
+    }
+    .action-count {
+      font-family: var(--serif);
+      font-size: 0.9rem;
+      color: var(--gold);
+      white-space: nowrap;
+    }
+    .action-count strong {
+      font-size: 1.5rem;
+      margin: 0 2px;
+    }
+
+    .action-bar {
+      height: 4px;
+      margin: 18px 0 0;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+    }
+    .action-bar i {
+      display: block;
+      height: 100%;
+      width: 0;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--gold), #efd6b8);
+      transition: width 0.3s ease;
+    }
+    .action-msg {
+      min-height: 1.7em;
+      margin: 10px 0 0;
+      font-size: 0.84rem;
+      color: rgba(244, 239, 230, 0.76);
+    }
+
+    .try-groups {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 26px;
+      margin-top: 26px;
+    }
+    .try-group h4 {
+      margin: 0 0 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      color: var(--gold);
+    }
+    .try-group:nth-child(1) h4 { color: #e2a97e; }
+    .try-group:nth-child(2) h4 { color: #8fc4b3; }
+    .try-group:nth-child(3) h4 { color: #d9b48f; }
+    .try-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      margin-bottom: 13px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      line-height: 1.7;
+      color: rgba(244, 239, 230, 0.9);
+      transition: color 0.2s ease;
+    }
+    .try-item:last-child { margin-bottom: 0; }
+    .try-item input {
+      position: relative;
+      flex-shrink: 0;
+      width: 18px;
+      height: 18px;
+      margin: 4px 0 0;
+      appearance: none;
+      -webkit-appearance: none;
+      border: 1.5px solid rgba(255, 255, 255, 0.38);
+      border-radius: 5px;
+      background: transparent;
+      cursor: pointer;
+      transition: background 0.18s ease, border-color 0.18s ease;
+    }
+    .try-item input:hover { border-color: var(--gold); }
+    .try-item input:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 2px;
+    }
+    .try-item input:checked {
+      background: var(--gold);
+      border-color: var(--gold);
+    }
+    .try-item input:checked::after {
+      content: "";
+      position: absolute;
+      left: 5px;
+      top: 1px;
+      width: 5px;
+      height: 10px;
+      border-right: 2px solid #1d332c;
+      border-bottom: 2px solid #1d332c;
+      transform: rotate(40deg);
+    }
+    .try-item.done { color: rgba(244, 239, 230, 0.62); }
+    .try-item.done span { text-decoration: line-through; text-decoration-color: rgba(244, 239, 230, 0.3); }
+
+    .action-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 28px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .action-foot p {
+      margin: 0;
+      font-size: 0.8rem;
+      color: rgba(244, 239, 230, 0.68);
+    }
+    .reset-btn {
+      padding: 8px 18px;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: 999px;
+      background: transparent;
+      color: rgba(244, 239, 230, 0.85);
+      font-family: inherit;
+      font-size: 0.8rem;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+    .reset-btn:hover,
+    .reset-btn:focus-visible {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: var(--gold);
+      color: #fff;
+      outline: none;
+    }
+
+    /* ---------- Footer ---------- */
+    footer {
+      padding: clamp(56px, 8vw, 84px) 24px 48px;
+    }
+    .footer-inner {
+      max-width: 820px;
+      margin: 0 auto;
+      text-align: center;
+    }
+    .footer-quote {
+      margin: 0;
+      font-family: var(--serif);
+      font-size: clamp(1.3rem, 2.8vw, 1.85rem);
+      font-weight: 700;
+      line-height: 1.7;
+      color: var(--green);
+    }
+    .footer-quote em {
+      font-style: normal;
+      color: var(--accent);
+    }
+    .footer-rule {
+      width: 44px;
+      height: 2px;
+      margin: 28px auto;
+      background: var(--gold);
+    }
+    .footer-note {
+      margin: 0;
+      font-size: 0.8rem;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+    }
+
+    /* ---------- Responsive ---------- */
+    @media (max-width: 860px) {
+      .stat-grid,
+      .timeline-compare { grid-template-columns: 1fr; }
+      .p-grid { grid-template-columns: 1fr; gap: 24px; }
+      .try-groups { grid-template-columns: 1fr; gap: 24px; }
+      .mobile-hint { display: block; }
+    }
+
+    @media (max-width: 620px) {
+      .hero-meta { gap: 16px 28px; }
+      .hero-meta strong { font-size: 1.3rem; }
+      .shift {
+        grid-template-columns: 1fr;
+        gap: 6px;
+      }
+      .shift-arrow {
+        justify-self: center;
+        transform: rotate(90deg);
+        line-height: 1;
+      }
+      .principle { border-radius: 18px; }
+      .section-head { gap: 12px; }
+      .pull { padding-left: 20px; }
+      .pull::before { display: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="read-progress" aria-hidden="true"></div>
+
+  <header class="hero">
+    <svg class="hero-art" viewBox="0 0 600 600" fill="none" aria-hidden="true">
+      <circle cx="420" cy="210" r="86" stroke="#d9b48f" stroke-opacity="0.55"/>
+      <circle cx="420" cy="210" r="148" stroke="#d9b48f" stroke-opacity="0.38"/>
+      <circle cx="420" cy="210" r="218" stroke="#d9b48f" stroke-opacity="0.24"/>
+      <circle cx="420" cy="210" r="292" stroke="#ffffff" stroke-opacity="0.1"/>
+      <circle cx="420" cy="210" r="7" fill="#d9b48f"/>
+      <path d="M20 470 C 190 430, 300 310, 420 210" stroke="#ffffff" stroke-opacity="0.16" stroke-dasharray="5 9"/>
+      <path d="M120 560 C 260 500, 360 430, 530 420" stroke="#d9b48f" stroke-opacity="0.22" stroke-dasharray="3 8"/>
+    </svg>
+
+    <div class="hero-inner">
+      <p class="eyebrow">阅读总结 · AI 战略与组织</p>
+      <h1>让 AI 战略雄心，<br><em>匹配组织现实</em></h1>
+      <p class="lede">当“尽快行动”变成不容置疑的战略要求，企业容易优先做容易启动、容易展示的项目，却没有充分追问它们解决了什么重要问题。与其追问技术还能做什么，不如先明确希望创造什么价值，再让战略、组织与流程随之调整。</p>
+      <ul class="hero-meta">
+        <li><strong>约 5%</strong><span>麻省理工学院相关团队所考察的生成式 AI 试点中，实现快速收入增长的比例</span></li>
+        <li><strong>45% 对 27%</strong><span>沃顿商学院等机构的调查中，认为 AI 投资已带来显著 ROI 的高管与中层管理者</span></li>
+        <li><strong>3 个</strong><span>层层递进的转型陷阱</span></li>
+      </ul>
+      <a class="hero-cta" href="#principles">直接看三道坎 <span class="arrow" aria-hidden="true">↓</span></a>
+    </div>
+  </header>
+
+  <main>
+    <section id="why" aria-labelledby="why-title">
+      <div class="section-head">
+        <span class="index">01</span>
+        <h2 id="why-title">为什么跑得越快，落地越难</h2>
+      </div>
+      <p class="section-intro">生成式 AI 能力迅速迭代，管理者很容易担心自己落后于市场。过度观望确实可能错失机会，但当速度从手段变成目的，技术应用普及了，经营价值却没有同步实现。</p>
+
+      <div class="stat-grid">
+        <div class="stat-card">
+          <div class="figure">约 5%</div>
+          <h3>技术普及，不等于价值实现</h3>
+          <p>在其考察的企业生成式 AI 试点项目中，只有约 5% 实现了快速收入增长，多数项目尚未对企业损益产生显著影响。</p>
+          <p class="stat-source">来源：麻省理工学院相关团队 2025 年发布的《生成式AI鸿沟：2025年商业AI现状》报告。原文说明，这一结果反映的是特定研究样本的状况，不能简单推演为所有 AI 项目的成功率。</p>
+        </div>
+        <div class="stat-card">
+          <div class="figure">45%<small>对 27%</small></div>
+          <h3>高管与中层的判断并不一致</h3>
+          <p>45% 的高管认为 AI 投资已经带来显著的正向投资收益率，持相同看法的中层管理者仅占 27%。</p>
+          <p class="stat-source">来源：沃顿商学院与 GBK Collective 联合开展的企业 AI 应用研究，共 801 人参与调查，对象为美国年营收超过 5 000 万美元企业的管理者与高管。</p>
+        </div>
+      </div>
+
+      <!-- 只有在材料存在清晰的“过去 / 现在”对比时保留本模块，否则整段删除。 -->
+      <div class="timeline-compare">
+        <div class="tl-panel">
+          <span class="tl-tag">过去</span>
+          <h3>把 AI 当作工具采购</h3>
+          <div class="tl-track" aria-hidden="true">
+            <div class="tl-step">采购什么系统</div>
+            <div class="tl-step">部署多少资源</div>
+            <div class="tl-step">如何控制进度</div>
+          </div>
+          <p>技术投资的讨论往往集中于采购什么系统、部署多少资源，以及如何控制项目进度。</p>
+        </div>
+        <div class="tl-panel now">
+          <span class="tl-tag">现在</span>
+          <h3>把 AI 当作业务转型</h3>
+          <div class="tl-chips" aria-hidden="true">
+            <span class="tl-chip">战略层面</span>
+            <span class="tl-chip">组织层面</span>
+            <span class="tl-chip">业务层面</span>
+          </div>
+          <p>领导者需要在三个层面承担整合责任：判断 AI 应服务于哪些核心目标；让资源、岗位、绩效与治理规则相互协调；推动企业重新审视价值创造方式。</p>
+        </div>
+      </div>
+
+      <!-- data-quote="source" 表示逐字引语，fact_check.py 会逐字比对；转述句改标 data-quote="paraphrase" -->
+      <blockquote class="pull" data-quote="source">技术可获得性并不等于价值可实现性。</blockquote>
+    </section>
+
+    <section id="principles" aria-labelledby="principles-title">
+      <div class="section-head">
+        <span class="index">02</span>
+        <h2 id="principles-title">三道坎，三次转向</h2>
+      </div>
+      <p class="section-intro">文章把 AI 转型的难题串成一条递进的线：先选对起点，再让战略进入组织的真实运行，最后走出局部提效。每一道坎，都对应一次提问方式的转变。</p>
+
+      <div class="principles-intro">
+        <span class="mark" aria-hidden="true">※</span>
+        <span>AI 转型不能停留在追赶技术、推广工具和提高单项任务效率的层面。它要求企业将技术选择与战略目标相连接，让中层管理者和一线员工参与转型设计。</span>
+      </div>
+
+      <article class="principle p1" aria-labelledby="p1-title">
+        <header class="p-head">
+          <div class="p-num" aria-hidden="true">01</div>
+          <div class="p-title">
+            <h3 id="p1-title">先定目的，再选工具</h3>
+            <p class="p-sub">走出紧迫感陷阱</p>
+          </div>
+        </header>
+        <div class="p-grid">
+          <div class="p-main">
+            <p class="p-question">“我们希望为客户创造什么新的价值？”</p>
+            <p>从现有任务出发寻找 AI 用途，得到的往往是对既有模式的局部优化；从战略目标出发重新审视工作方式，才有机会发现新的价值空间。明确目的不等于等待一套完美的战略方案，小规模试点仍然必要，只是试点必须与明确的业务目标相联系。</p>
+            <div class="shift">
+              <div class="shift-box shift-from"><span>旧问法</span>哪些工作可以交给 AI？技术还能做什么？</div>
+              <div class="shift-arrow" aria-hidden="true">→</div>
+              <div class="shift-box shift-to"><span>新问法</span>希望为客户创造什么新的价值？希望改变哪一项关键经营结果？流程、分工和决策方式需要做出哪些调整？</div>
+            </div>
+            <p class="p-note" data-quote="source">领导者需要抵制的并非速度本身，而是脱离目的的速度。</p>
+          </div>
+          <aside class="p-side" aria-label="选工具之前的三个问题">
+            <h4>选工具之前的三个问题</h4>
+            <ul>
+              <li>写下希望为客户创造的一项新的价值</li>
+              <li>指出希望改变的一项关键经营结果</li>
+              <li>列出现有业务流程、岗位分工和决策方式需要做出调整的地方</li>
+              <li>给每个试点写明对应的业务目标，以及它是在验证什么假设</li>
+            </ul>
+          </aside>
+        </div>
+      </article>
+
+      <article class="principle p2" aria-labelledby="p2-title">
+        <header class="p-head">
+          <div class="p-num" aria-hidden="true">02</div>
+          <div class="p-title">
+            <h3 id="p2-title">让中层共写路线</h3>
+            <p class="p-sub">跨越认知鸿沟</p>
+          </div>
+        </header>
+        <div class="p-grid">
+          <div class="p-main">
+            <p class="p-question">“战略为什么卡在了混乱中间地带？”</p>
+            <p>高管通常从战略布局、投资组合和未来竞争力评估 AI，中层管理者却要在具体的业务环境中协调人员、预算、系统和流程。当战略愿景已经形成、技术也已开始部署，两者之间却缺少足够的组织机制，把可能性转化为稳定的业务实践，这就是“混乱中间地带”（The Messy Middle）。</p>
+            <div class="shift">
+              <div class="shift-box shift-from"><span>只强调速度</span>工作负荷、资源配置与绩效要求不变，中层既要完成既定经营目标，又要推动尚未成熟的技术变革</div>
+              <div class="shift-arrow" aria-hidden="true">→</div>
+              <div class="shift-box shift-to"><span>修复连接机制</span>先诊断再开方，让中层共同制定行动路线，先减负，再增加转型任务</div>
+            </div>
+            <p class="p-note">同一项研究中，认为本企业采用 AI 的速度明显快于竞争对手的高管占 56%，中层管理者占 28%。</p>
+          </div>
+          <aside class="p-side" aria-label="管理层可以做的五件事">
+            <h4>管理层可以做的五件事</h4>
+            <ul>
+              <li>先诊断，再开方：推广工具之前，了解各团队的认知、经验、接受程度与主要顾虑</li>
+              <li>让中层管理者共同制定行动路线，参与问题定义、试点设计和效果评估</li>
+              <li>先减负，再增加转型任务：削减低价值的行政事务，为试验和学习留出空间</li>
+              <li>衡量组织准备度，而不只是工具使用率</li>
+              <li>建立自下而上的反馈机制，让失败、阻力和例外情况进入决策</li>
+            </ul>
+          </aside>
+        </div>
+      </article>
+
+      <article class="principle p3" aria-labelledby="p3-title">
+        <header class="p-head">
+          <div class="p-num" aria-hidden="true">03</div>
+          <div class="p-title">
+            <h3 id="p3-title">从提效走向重构</h3>
+            <p class="p-sub">走出微观生产力陷阱</p>
+          </div>
+        </header>
+        <div class="p-grid">
+          <div class="p-main">
+            <p class="p-question">“我们是在改善旧模式，还是拓展价值边界？”</p>
+            <p>写作、编码、资料检索各自提速，收益却分散在不同部门，难以汇聚成企业层面的优势。OpenAI 与贝恩的分析指出两种锁定：产品或服务锁定（Offering Lock-in）是只用 AI 改善现有产品和服务，却没有重新审视自身的价值主张；流程锁定（Process Lock-in）是只用 AI 自动化既有流程，却没有重新设计端到端的工作方式。一家制造企业 FabricationCo 重新设计客户报价流程后，报价生成速度提升至原来的约 15 倍。</p>
+            <div class="shift">
+              <div class="shift-box shift-from"><span>局部提效</span>各部门各自使用不同的数据、工具和评估标准，投入了更多工具，却没有充分改变经营结果</div>
+              <div class="shift-arrow" aria-hidden="true">→</div>
+              <div class="shift-box shift-to"><span>业务重构</span>收窄焦点，跨部门重新设计端到端的流程，让一线参与，以经营结果和技术质量共同衡量</div>
+            </div>
+            <p class="p-note">劳氏（Lowe's）让线上购物助手 Mylow 面向消费者，让 AI 助手 Mylow Companion 面向门店员工，两者从客户决策和一线服务两个环节切入同一个业务目标。据 OpenAI 2026 年发布的案例材料，使用 Mylow 的消费者转化率超过未使用时的 2 倍，门店员工借助 Companion 服务时，客户满意度提高了 200 个基点。</p>
+          </div>
+          <aside class="p-side" aria-label="从任务转向流程的四步">
+            <h4>从任务转向流程的四步</h4>
+            <ul>
+              <li>战略性地收窄焦点：选择少数与核心经营目标紧密相关的领域，集中资源推进</li>
+              <li>跨越部门边界，重新设计端到端的流程</li>
+              <li>让一线员工参与流程重构，而不是部署完成后才征求意见</li>
+              <li>以经营结果和技术质量共同衡量，建立 AI 评估体系（Evals）</li>
+            </ul>
+          </aside>
+        </div>
+      </article>
+    </section>
+
+    <section id="compare" aria-labelledby="compare-title">
+      <div class="section-head">
+        <span class="index">03</span>
+        <h2 id="compare-title">一页看清差别</h2>
+      </div>
+      <p class="section-intro">相似的模型进入不同企业，可能产生截然不同的结果，因为决定结果的不只是模型性能，还有企业选择的问题、配置的资源和流程设计的方式。</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">维度</th>
+              <th scope="col">追赶技术</th>
+              <th scope="col">重构组织</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">起点</th>
+              <td>哪些工作可以交给 AI？技术还能做什么？</td>
+              <td>希望创造什么价值？改变哪项经营结果？</td>
+            </tr>
+            <tr>
+              <th scope="row">落地方式</th>
+              <td>强调转型速度，工作负荷、资源与绩效要求照旧</td>
+              <td>先减负，让中层和一线参与转型设计</td>
+            </tr>
+            <tr>
+              <th scope="row">成效衡量</th>
+              <td>培训人数、活跃用户和试点数量</td>
+              <td>经营结果与技术质量共同检验</td>
+            </tr>
+            <tr>
+              <th scope="row">最大风险</th>
+              <td>错过某一种具体的 AI 工具</td>
+              <td>选择了一条自身组织无法有效承接的转型路径</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="mobile-hint">左右滑动查看完整对照 →</p>
+    </section>
+
+    <section id="actions" aria-labelledby="actions-title">
+      <div class="section-head">
+        <span class="index">04</span>
+        <h2 id="actions-title">把雄心落到组织</h2>
+      </div>
+      <p class="section-intro">下面的小行动都取自文章提出的建议。挑一两件，在接下来两周里开始。</p>
+
+      <div class="action-panel">
+        <div class="action-top">
+          <div>
+            <h3>两周内可以开始的小行动</h3>
+            <p>按三道坎分成三组，勾选你准备动手的项目。</p>
+          </div>
+          <div class="action-count" aria-live="polite">已选择 <strong id="doneCount">0</strong> / <span id="totalCount">0</span> 项</div>
+        </div>
+
+        <div class="action-bar" aria-hidden="true"><i id="actionBar"></i></div>
+        <p class="action-msg" id="actionMsg" aria-live="polite">先选 1–2 项，在接下来两周里完成它。</p>
+
+        <div class="try-groups">
+          <div class="try-group">
+            <h4>先定目的</h4>
+            <label class="try-item"><input class="try-check" type="checkbox"><span>写下希望为客户创造的一项新的价值</span></label>
+            <label class="try-item"><input class="try-check" type="checkbox"><span>指出希望改变的一项关键经营结果</span></label>
+            <label class="try-item"><input class="try-check" type="checkbox"><span>列出现有流程、岗位分工和决策方式需要调整的地方</span></label>
+          </div>
+          <div class="try-group">
+            <h4>让中层进入</h4>
+            <label class="try-item"><input class="try-check" type="checkbox"><span>推广工具之前，先了解各团队对 AI 的认知、经验与主要顾虑</span></label>
+            <label class="try-item"><input class="try-check" type="checkbox"><span>削减一项低价值的行政事务，为试验和学习留出空间</span></label>
+            <label class="try-item"><input class="try-check" type="checkbox"><span>请中层管理者参与问题定义、试点设计和效果评估</span></label>
+          </div>
+          <div class="try-group">
+            <h4>走向重构</h4>
+            <label class="try-item"><input class="try-check" type="checkbox"><span>选一条端到端的流程，标出等待、重复录入和责任边界模糊的环节</span></label>
+            <label class="try-item"><input class="try-check" type="checkbox"><span>请一线员工参与原型测试、流程调整和效果评估</span></label>
+            <label class="try-item"><input class="try-check" type="checkbox"><span>为 AI 应用明确哪些错误必须触发人工复核</span></label>
+          </div>
+        </div>
+
+        <div class="action-foot">
+          <p>清单不会保存进度，刷新页面后自动清零。</p>
+          <button class="reset-btn" id="resetChecks" type="button">清空选择</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <p class="footer-quote" data-quote="source">技术决定了企业能够做什么，<br>组织决定了这些可能性最终<em>能否成为竞争优势</em>。</p>
+      <div class="footer-rule" aria-hidden="true"></div>
+      <p class="footer-note">内容整理自《让AI战略雄心匹配组织现实》· 仅供阅读参考</p>
+    </div>
+  </footer>
+
+  <script type="module">
+    const progressBar = document.querySelector('.read-progress');
+    const updateProgress = () => {
+      const doc = document.documentElement;
+      const max = doc.scrollHeight - doc.clientHeight;
+      const ratio = max > 0 ? Math.min(1, Math.max(0, doc.scrollTop / max)) : 0;
+      progressBar.style.width = `${(ratio * 100).toFixed(2)}%`;
+    };
+    document.addEventListener('scroll', updateProgress, { passive: true });
+    window.addEventListener('resize', updateProgress);
+    updateProgress();
+
+    const checks = Array.from(document.querySelectorAll('.try-check'));
+    const doneCount = document.querySelector('#doneCount');
+    const totalCount = document.querySelector('#totalCount');
+    const actionBar = document.querySelector('#actionBar');
+    const actionMsg = document.querySelector('#actionMsg');
+    const resetBtn = document.querySelector('#resetChecks');
+
+    const updateChecks = () => {
+      const n = checks.filter((c) => c.checked).length;
+      doneCount.textContent = String(n);
+      actionBar.style.width = `${checks.length ? (n / checks.length) * 100 : 0}%`;
+      checks.forEach((c) => {
+        const item = c.closest('.try-item');
+        if (item) item.classList.toggle('done', c.checked);
+      });
+      if (n === 0) {
+        actionMsg.textContent = '先选 1–2 项，在接下来两周里完成它。';
+      } else if (n === 1) {
+        actionMsg.textContent = '很好，先从这一项开始。';
+      } else if (n === 2) {
+        actionMsg.textContent = '很好，先从这两项开始，别贪多。';
+      } else if (n === checks.length) {
+        actionMsg.textContent = '都勾上了——挑最容易的一项，今天就动手。';
+      } else {
+        actionMsg.textContent = `已选中 ${n} 项——先从中挑一两件开始。`;
+      }
+    };
+
+    checks.forEach((c) => c.addEventListener('change', updateChecks));
+    resetBtn.addEventListener('click', () => {
+      checks.forEach((c) => { c.checked = false; });
+      updateChecks();
+    });
+    totalCount.textContent = String(checks.length);
+    updateChecks();
+  </script>
+</body>
+</html>

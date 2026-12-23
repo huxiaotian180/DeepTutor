@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>方法库 · 知识库</title>
+  <link rel="stylesheet" href="/styles/tokens.css">
+  <link rel="stylesheet" href="/styles/base.css">
+  <link rel="stylesheet" href="/styles/library.css">
+</head>
+<body class="page-methods">
+  <nav class="topnav">
+    <a href="/" class="brand"><svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 5.2A2.2 2.2 0 0 1 5.2 3H10v18H5.2A2.2 2.2 0 0 1 3 18.8V5.2Z" fill="currentColor" opacity=".3"/><path d="M12.6 3h6.2A2.2 2.2 0 0 1 21 5.2v13.6A2.2 2.2 0 0 1 18.8 21h-6.2V3Z" fill="currentColor" opacity=".62"/></svg>知识库</a>
+    <div class="nav-links">
+      <a href="/">书架</a>
+      <a href="/methods/" class="active">方法库</a>
+      <a href="/glossary/">术语库</a>
+      <a href="/review/">自检</a>
+      <a href="/library/">资料库</a>
+    </div>
+  </nav>
+
+  <main class="page-main">
+    <div class="collection-switch" id="collection-switch" hidden></div>
+    <section class="lib-hero">
+      <h1>方法库</h1>
+      <div class="lib-sub-row">
+        <p class="lib-sub" id="lib-sub">跨书的可复用方法，点击卡片展开分步流程</p>
+        <button class="lib-sub-toggle" id="toggle-all" type="button" aria-label="展开全部方法">全部展开</button>
+      </div>
+      <div class="lib-toolbar">
+        <input type="search" id="q" placeholder="搜索方法标题、摘要、适用场景…" aria-label="搜索方法标题、摘要、适用场景" autocomplete="off" autofocus>
+        <select id="book-select" aria-label="按书筛选"><option value="">全部书</option></select>
+      </div>
+      <div class="lib-meta" id="meta" aria-live="polite" aria-atomic="true"></div>
+    </section>
+
+    <div id="content">
+      <div class="lib-empty"><div class="big">加载中…</div></div>
+    </div>
+
+    <nav class="lib-pager" id="pager" aria-label="分页" hidden></nav>
+  </main>
+
+  <script type="module" src="/scripts/methods.js"></script>
+  <script type="module" src="/scripts/command-palette.js"></script>
+</body>
+</html>

@@ -1,0 +1,342 @@
+/* evidence.css — 原文证据抽屉（add-evidence-drilldown）
+   桌面：右侧 520px；≤720px：全屏。
+   z-index 500 盖过 sticky 顶栏(100)与 toast(300)。 */
+
+.ev-root {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+}
+.ev-root[hidden] { display: none; }
+
+.ev-scrim {
+  position: absolute;
+  inset: 0;
+  background: var(--scrim-drawer);
+  border: 0;
+  padding: 0;
+  cursor: default;
+  animation: ev-fade 0.18s ease;
+}
+
+.ev-panel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 520px;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border-left: 1px solid var(--line);
+  box-shadow: var(--sh-3);
+  animation: ev-slide 0.22s ease;
+  outline: none;
+}
+
+@keyframes ev-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes ev-slide {
+  from { transform: translateX(24px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+/* ---------- 头部 ---------- */
+
+.ev-head {
+  flex: none;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-3);
+  padding: var(--sp-4) var(--sp-5);
+  border-bottom: 1px solid var(--line);
+}
+.ev-titles { flex: 1; min-width: 0; }
+.ev-kicker {
+  font-size: 10.5px;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  margin-bottom: 2px;
+}
+.ev-title {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--ink);
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.ev-sub {
+  margin-top: 3px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--ink-muted);
+}
+.ev-close {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--ink-muted);
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+.ev-close:hover {
+  background: var(--paper-deep);
+  border-color: var(--line);
+  color: var(--ink);
+}
+.ev-close:focus-visible,
+.ev-tab:focus-visible,
+.ev-act:focus-visible,
+.ev-panel:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ---------- 页码标签条（横滑） ---------- */
+
+.ev-tabs {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: var(--sp-2) var(--sp-5);
+  border-bottom: 1px solid var(--line);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+}
+.ev-tabs::-webkit-scrollbar { height: 4px; }
+.ev-tabs::-webkit-scrollbar-thumb {
+  background: var(--line-strong);
+  border-radius: 999px;
+}
+.ev-tab {
+  flex: none;
+  padding: 4px 11px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--ink-soft);
+  line-height: 1.5;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+.ev-tab:hover { border-color: var(--accent); color: var(--accent); }
+.ev-tab[aria-selected="true"] {
+  background: var(--accent-btn);
+  border-color: var(--accent);
+  color: var(--on-accent-btn);
+}
+.ev-tabs-note {
+  flex: none;
+  margin-left: auto;
+  padding-left: var(--sp-2);
+  font-size: 11px;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+/* ---------- 正文 ---------- */
+
+.ev-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--sp-5);
+  scroll-behavior: smooth;
+}
+
+.ev-page-meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-3);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-muted);
+}
+.ev-page-meta .rv { color: var(--ink-soft); }
+
+/* 原文为 PDF 抽取文本：只保留原始换行，不做排版还原 */
+.ev-text {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.9;
+  color: var(--ink-soft);
+  tab-size: 4;
+}
+.ev-text mark {
+  background: rgba(var(--signal-rgb), 0.26);
+  box-shadow: 0 0 0 1px rgba(var(--signal-rgb), 0.34);
+  border-radius: 2px;
+  color: var(--ink);
+  padding: 1px 0;
+}
+
+/* 加载 / 失败 / 空态 */
+.ev-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  min-height: 45vh;
+  text-align: center;
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+.ev-state .big {
+  font-family: var(--font-display);
+  font-size: 16px;
+  color: var(--ink);
+}
+
+/* ---------- 底部 ---------- */
+
+.ev-foot {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-5);
+  border-top: 1px solid var(--line);
+  background: var(--paper);
+}
+.ev-act {
+  flex: none;
+  padding: 6px 13px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  font-family: inherit;
+  font-size: 12.5px;
+  color: var(--ink-soft);
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+.ev-act:hover { border-color: var(--accent); color: var(--accent); }
+.ev-act:disabled {
+  opacity: 0.45;
+  cursor: default;
+  border-color: var(--line-strong);
+  color: var(--ink-muted);
+}
+.ev-hint {
+  font-size: 11px;
+  color: var(--ink-muted);
+  line-height: 1.5;
+}
+
+/* 复制反馈：不复用 reader.css 的 .reader-toast，复习页/搜索页没有引入它 */
+.ev-toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(32px + env(safe-area-inset-bottom));
+  transform: translate(-50%, 12px);
+  padding: 10px 20px;
+  background: var(--ink);
+  color: var(--on-ink);
+  font-size: 13px;
+  border-radius: 999px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  z-index: 600;
+  max-width: 80vw;
+}
+.ev-toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---------- 触发入口（共用样式） ---------- */
+
+.ev-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 9px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: transparent;
+  font-family: inherit;
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+  cursor: pointer;
+  vertical-align: baseline;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.ev-trigger:hover {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.ev-trigger:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.ev-trigger:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+.ev-trigger .ev-pg {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  opacity: 0.85;
+}
+
+/* 门面页卡片（框架 / 术语 / 规则）里的出处入口 */
+.item-src { display: flex; margin-top: var(--sp-2); }
+
+/* ---------- 移动端：全屏 ---------- */
+
+@media (max-width: 720px) {
+  .ev-panel {
+    width: 100%;
+    border-left: 0;
+    animation: ev-slide-full 0.22s ease;
+  }
+  @keyframes ev-slide-full {
+    from { transform: translateY(16px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  .ev-head { padding: var(--sp-3) var(--sp-4); }
+  /* 刘海屏：抽屉到屏幕边缘，头部/底部需让开安全区 */
+  .ev-head { padding-top: max(var(--sp-3), env(safe-area-inset-top)); }
+  .ev-tabs { padding: var(--sp-2) var(--sp-4); }
+  .ev-tabs-note { display: none; }
+  .ev-body { padding: var(--sp-4); }
+  .ev-text { font-size: 15px; line-height: 1.85; }
+  .ev-foot {
+    padding: var(--sp-3) var(--sp-4);
+    padding-bottom: max(var(--sp-3), env(safe-area-inset-bottom));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ev-scrim,
+  .ev-panel { animation: none; }
+  .ev-toast { transition: none; }
+  .ev-body { scroll-behavior: auto; }
+}

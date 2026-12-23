@@ -1,0 +1,16 @@
+{
+  "name": "knowledge-portal",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "跨 5 本 learn-from-materials 学习包的知识库门户（纯静态）",
+  "scripts": {
+    "build": "node build.mjs",
+    "build:watch": "node build.mjs --watch",
+    "serve": "cd ../dist && python3 -m http.server 8099",
+    "clean": "rm -rf ../dist"
+  },
+  "engines": {
+    "node": ">=16"
+  }
+}

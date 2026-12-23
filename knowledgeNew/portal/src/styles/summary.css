@@ -1,0 +1,513 @@
+/* summary.css — 书内「系统总结」页
+   Read 场景：以正文可读性为主，目录退到侧栏；排版节奏按「标题 > 正文」两级拉明。 */
+
+/* 两栏骨架：目录 224 + 正文 800，整组居中。main 需覆盖 base.css 的居中约束。 */
+.summary {
+  display: grid;
+  grid-template-columns: 224px minmax(0, 800px);
+  justify-content: center;
+  gap: var(--sp-6);
+  max-width: var(--max-w-read, 1120px);
+  margin: 0 auto;
+  padding: var(--sp-6) var(--sp-5) var(--sp-8);
+  align-items: start;
+}
+
+.summary-main {
+  max-width: none;
+  margin: 0;
+  /* 页尾留出悬浮按钮的高度，滚到底时最后一行不被遮挡 */
+  padding: 0 0 64px;
+  min-width: 0;
+}
+
+/* ---------- 左侧：书信息 + 本页目录 ---------- */
+
+.summary-side {
+  position: sticky;
+  top: calc(var(--nav-h) + var(--sp-5));
+  max-height: calc(100vh - var(--nav-h) - var(--sp-7));
+  max-height: calc(100dvh - var(--nav-h) - var(--sp-7));
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.side-head {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-bottom: var(--sp-3);
+  border-bottom: 1px solid var(--line);
+}
+.side-back {
+  display: inline-flex;
+  align-items: center;
+  font-size: 12.5px;
+  letter-spacing: 0.02em;
+  color: var(--ink-muted);
+  transition: color 0.15s ease;
+}
+.side-back:hover { color: var(--accent); }
+.side-book {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.45;
+  letter-spacing: 0.01em;
+  text-wrap: balance;
+}
+
+.summary-toc {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  overflow-y: auto;
+  min-height: 0;
+  padding-right: 4px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+.summary-toc::-webkit-scrollbar { width: 4px; }
+.summary-toc::-webkit-scrollbar-thumb {
+  background: var(--line-strong);
+  border-radius: 2px;
+}
+.summary-toc::-webkit-scrollbar-track { background: transparent; }
+
+.rail-title {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--ink-muted);
+  padding: 2px var(--sp-2) var(--sp-2);
+}
+
+.toc-link {
+  display: block;
+  padding: 6px 10px;
+  border-radius: var(--r-sm);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+  text-decoration: none;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.toc-link:hover { background: var(--accent-soft); color: var(--accent); }
+.toc-link.active {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+.toc-h3 {
+  padding-left: 22px;
+  font-size: 12.5px;
+  color: var(--ink-muted);
+}
+.toc-h3.active { color: var(--accent); }
+
+/* ---------- 正文 ---------- */
+
+/* 760px 栏宽 - 96px 内边距 ≈ 664px，16px 字号约 41 个汉字一行，落在舒适阅读区间 */
+.summary-body {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  padding: 44px 48px 52px;
+  font-size: 16px;
+  line-height: 1.9;
+  color: var(--ink-soft);
+  font-feature-settings: "palt" 1;
+  box-shadow: var(--sh-1);
+  /* 卡片自己撑满 summary 栅格的 760 列；base.css 的 .md-body 40em 上限是给通用
+     正文块的，会把卡片卡到 640 宽、余量全堆在右侧 */
+  max-width: none;
+}
+
+.summary-body > :first-child { margin-top: 0; }
+.summary-body > :last-child { margin-bottom: 0; }
+
+/* 文章标题：与下方章节靠字号和分隔线拉开层级 */
+.doc-head {
+  margin: 0 0 var(--sp-4);
+  padding-bottom: var(--sp-4);
+  border-bottom: 1px solid var(--line);
+}
+
+.summary-body h1 {
+  font-family: var(--font-display);
+  font-size: 27px;
+  line-height: 1.4;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--ink);
+  margin: 0;
+  text-wrap: balance;
+}
+
+/* 「全部收起 / 展开」：固定悬浮在右下角，不随正文滚走 */
+.doc-tools {
+  position: fixed;
+  right: 16px;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  z-index: 120;
+}
+
+.acc-all {
+  padding: 9px 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: var(--sh-2);
+  font-family: var(--font-body);
+  font-size: 13px;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+.acc-all:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+/* 一级章节：整行即折叠开关，标题用强调色 + 字号差拉到正文之上 */
+.summary-body h2 {
+  font-family: var(--font-display);
+  font-size: 21px;
+  line-height: 1.5;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--accent);
+  margin: var(--sp-7) 0 var(--sp-2);
+  padding-top: var(--sp-5);
+  border-top: 1px solid var(--line);
+}
+
+/* 文章标题下已有一条分隔线，第一章不再重复 */
+.summary-body > .acc:first-of-type > h2 {
+  margin-top: var(--sp-5);
+  padding-top: 0;
+  border-top: none;
+}
+
+/* 折叠态只留标题行，收掉展开时给正文准备的上下留白 */
+.acc.is-collapsed > h2 {
+  margin-top: var(--sp-5);
+  padding-top: var(--sp-4);
+}
+.acc.is-collapsed > h3 {
+  margin-top: var(--sp-4);
+}
+
+.summary-body h3 {
+  font-family: var(--font-display);
+  font-size: 17px;
+  line-height: 1.55;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--ink);
+  margin: var(--sp-6) 0 var(--sp-1);
+}
+
+/* ---------- 折叠开关 ---------- */
+
+.acc-trigger {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: calc(100% + 20px);
+  margin: -6px -10px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.acc-trigger:hover { background: var(--paper-deep); }
+
+.acc-label {
+  flex: 1;
+  min-width: 0;
+  text-wrap: balance;
+}
+
+.acc-chevron {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  color: var(--ink-muted);
+  transition: transform 0.22s ease, color 0.15s ease;
+}
+.acc-chevron svg { display: block; width: 16px; height: 16px; }
+.acc-trigger:hover .acc-chevron { color: var(--accent); }
+
+.summary-body h3 .acc-chevron { width: 15px; height: 15px; opacity: 0.85; }
+.summary-body h3 .acc-chevron svg { width: 14px; height: 14px; }
+
+.acc.is-collapsed > h2 .acc-chevron,
+.acc.is-collapsed > h3 .acc-chevron { transform: rotate(-90deg); }
+
+/* 0fr/1fr 过渡让收起不靠固定高度，长章节也能平滑折起 */
+.acc-body {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.acc-inner { min-height: 0; overflow: hidden; }
+.acc.is-collapsed > .acc-body { grid-template-rows: 0fr; }
+
+@media (prefers-reduced-motion: reduce) {
+  .acc-body,
+  .acc-chevron,
+  .acc-trigger { transition: none; }
+}
+
+.summary-body h1,
+.summary-body h2,
+.summary-body h3 {
+  scroll-margin-top: calc(var(--nav-h) + 24px);
+}
+
+.summary-body p {
+  margin: 0 0 var(--sp-4);
+  text-wrap: pretty;
+}
+
+/* 原文以引句列表为主：条目之间留 10px，比段落更松，扫读时不易串行 */
+.summary-body ul,
+.summary-body ol {
+  margin: var(--sp-3) 0 var(--sp-4);
+  padding-left: 1.35em;
+}
+.summary-body li {
+  margin: 0 0 10px;
+  padding-left: 2px;
+}
+.summary-body li:last-child { margin-bottom: 0; }
+.summary-body li > ul,
+.summary-body li > ol { margin: 6px 0 0; }
+.summary-body li::marker {
+  color: var(--ink-muted);
+  font-size: 0.9em;
+}
+
+.summary-body strong {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.summary-body a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 3px;
+}
+.summary-body a:hover {
+  color: var(--ink);
+  text-decoration-color: currentColor;
+}
+
+.summary-body code {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  background: var(--paper-deep);
+  padding: 1px 5px;
+  border-radius: 4px;
+  word-break: break-word;
+}
+
+.summary-body blockquote {
+  margin: var(--sp-4) 0;
+  padding: 2px 0 2px var(--sp-5);
+  border-left: 1px solid var(--line-strong);
+  color: var(--ink-muted);
+}
+
+/* 原文里的表格样式统一由 base.css 的 .md-body 定义，这里不再重复 */
+
+.summary-body hr {
+  border: none;
+  border-top: 1px solid var(--line);
+  margin: var(--sp-5) 0;
+}
+
+/* 选区和焦点也属于这套纸面配色 */
+.summary-body ::selection {
+  background: var(--accent-strong);
+  color: var(--ink);
+}
+.summary a:focus-visible,
+.summary-body :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* 系统总结 ↔ 原文阅读 互跳：桌面在目录上方，窄屏并进吸顶条 */
+.side-cross {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-bottom: var(--sp-3);
+  border-bottom: 1px solid var(--line);
+}
+.side-cross a {
+  font-size: 13px;
+  color: var(--ink-soft);
+  transition: color 0.15s ease;
+}
+.side-cross a:hover { color: var(--accent); }
+
+/* ---------- 窄屏 ---------- */
+
+@media (max-width: 1000px) {
+  .summary {
+    grid-template-columns: 200px minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 880px) {
+  /* block 而非 grid：目录条的 sticky 需要以整页高度为容器，单列 grid 会被首行高度卡住 */
+  .summary {
+    display: block;
+    max-width: none;
+    padding: var(--sp-4) var(--sp-4) var(--sp-7);
+  }
+
+  /* 目录条吸顶：贴在导航下方，正文从它下面滚过 */
+  .summary-side {
+    position: sticky;
+    top: var(--nav-h);
+    z-index: 30;
+    flex-direction: row;
+    align-items: center;
+    gap: var(--sp-2);
+    max-height: none;
+    margin: 0 calc(var(--sp-4) * -1) var(--sp-4);
+    padding: 8px var(--sp-4);
+    background: var(--paper);
+    border-bottom: 1px solid var(--line);
+  }
+  /* 返回、互跳、目录章节是同一排里的同一种按钮：
+     统一高度、圆角、字号和内边距，三种来源的链接才不会高矮不齐、形状不一 */
+  .side-back,
+  .side-cross a,
+  .toc-link {
+    display: inline-flex;
+    align-items: center;
+    flex: 0 0 auto;
+    height: 36px;
+    min-height: 0;
+    padding: 0 12px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface);
+    font-size: 13px;
+    line-height: 1;
+    color: var(--ink-soft);
+    white-space: nowrap;
+  }
+  .side-head,
+  .side-cross {
+    flex: none;
+    flex-direction: row;
+    padding: 0;
+    border: none;
+  }
+  .side-book { display: none; }
+  .summary-toc {
+    flex: 1;
+    min-width: 0;
+    flex-direction: row;
+    gap: 6px;
+    overflow-x: auto;
+    padding: 0;
+    scrollbar-width: none;
+  }
+  .summary-toc::-webkit-scrollbar { display: none; }
+  .rail-title { display: none; }
+  .toc-h3 { display: none; }
+  /* 触屏把整排按钮加高到 44px，手指才点得中 */
+  @media (max-width: 640px) {
+    .side-back,
+    .side-cross a,
+    .toc-link {
+      height: 44px;
+      padding: 0 14px;
+    }
+  }
+
+  .summary-body {
+    padding: 28px 22px 36px;
+    font-size: 16px;
+    line-height: 1.85;
+    border-radius: var(--r-md);
+  }
+  .summary-body h1 { font-size: 22px; }
+  .acc-all {
+    min-height: 40px;
+    padding: 0 16px;
+    font-size: 13px;
+  }
+  /* 折叠标题整行可点，触屏高度提到 44px */
+  .acc-trigger { min-height: 44px; }
+  .summary-body h2 {
+    font-size: 18px;
+    margin-top: var(--sp-6);
+    padding-top: var(--sp-4);
+  }
+  .summary-body h3 { font-size: 17px; margin-top: var(--sp-5); }
+  .acc.is-collapsed > h2 {
+    margin-top: var(--sp-4);
+    padding-top: var(--sp-3);
+  }
+  .acc.is-collapsed > h3 { margin-top: var(--sp-3); }
+
+  /* 吸顶目录条约 46px + 余量，锚点不能落在条下面 */
+  .summary-body h1,
+  .summary-body h2,
+  .summary-body h3 {
+    scroll-margin-top: calc(var(--nav-h) + 64px);
+  }
+}
+
+/* ---------- 原文阅读页 ---------- */
+
+/* 系统总结 ↔ 原文阅读 互跳的桌面侧栏样式放在窄屏规则之前，
+   否则会排在窄屏覆盖之后，把分隔线留在吸顶目录条里 */
+
+/* 正文宽度跟随系统总结的栏宽（桌面 760 / 窄屏铺满）：
+   单独收窄到 720 会在 720–880px 视口里把余量全堆到右边，和系统总结来回切换时文字左右跳 */
+
+/* 溯源注脚：来源文件名 + 段数，弱化为小字，不抢正文 */
+.fulltext-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--ink-muted);
+}
+.fulltext-meta > span { min-width: 0; overflow-wrap: anywhere; }
+
+/* 原文段落之间留白略小于系统总结：连续叙事读起来更连贯 */
+.fulltext-body p {
+  margin-bottom: var(--sp-3);
+  /* 口述原文按自然段展示，中文标点会让右侧参差；两端对齐把行尾拉到同一列 */
+  text-align: justify;
+  text-justify: inter-ideograph;
+}
+

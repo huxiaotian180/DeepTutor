@@ -1,0 +1,239 @@
+/* tokens.css — 门户视觉 token（不复刻原书主题） */
+
+:root {
+  color-scheme: light;
+  /* 色板：低饱和、纸面感，与书的暖纸主题呼应但更中性 */
+  --ink: #1f2733;
+  --ink-soft: #4a5464;
+  /* 明度比初版 (#7a8494) 降一档：纸底 5.09 / 白卡 5.32 / 深底 4.62，三种底色均过 AA 4.5:1 */
+  --ink-muted: #626c7a;
+  --paper: #fafaf7;
+  --paper-deep: #f0efe9;
+  --surface: #ffffff;
+  --line: rgba(31, 39, 51, 0.10);
+  --line-strong: rgba(31, 39, 51, 0.18);
+
+  /* 强调色：门户专用（不与任何一本书的主题冲突） */
+  --accent: #3d5a80;
+  --accent-soft: rgba(61, 90, 128, 0.08);
+  --accent-strong: rgba(61, 90, 128, 0.16);
+  --signal: #c9a227;
+
+  /* badge 色（搜索结果类型标签，原硬编码于 search.css）
+     墨色按 11–12px 小字校过：白底与纸色底上都过 AA 4.5:1 */
+  --badge-glossary-bg: rgba(77, 104, 168, 0.12);
+  --badge-glossary-ink: #42609c;
+  --badge-unit-bg: rgba(79, 128, 111, 0.12);
+  --badge-unit-ink: #3d6b5a;
+  --badge-framework-bg: rgba(107, 91, 149, 0.12);
+  --badge-framework-ink: #6b5b95;
+  --badge-rule-bg: rgba(201, 162, 39, 0.15);
+  --badge-rule-ink: var(--warn-ink);
+  --badge-methodology-bg: rgba(169, 79, 101, 0.12);
+  --badge-methodology-ink: var(--danger-ink);
+
+  /* 语义色：无后缀用于实底与边线，-ink 用于文字，-soft 用于淡底 */
+  --danger: #a94f65;
+  --danger-ink: #96425a;
+  --danger-soft: rgba(169, 79, 101, 0.12);
+  --warn-ink: #7a5f14;
+  --signal-deep: var(--warn-ink);
+  --limits-title: var(--warn-ink);
+  --success: #3d7a56;
+  --success-soft: rgba(61, 122, 86, 0.08);
+
+  /* 复习卡类型标签底色（文字用 --surface） */
+  --pill-recall: #3d5a80;
+  --pill-apply: #5a6e3a;
+  --pill-cloze: #8b6b2f;
+  --pill-boundary: #8b4a5e;
+  --pill-probe: #4a6b7c;
+  --pill-tension: #6b5b95;
+
+  /* 高亮：signal-rgb 是 signal 的 RGB 分量，供各处按需调透明度；hl-* 是自检定位的荧光笔底色 */
+  --signal-rgb: 201, 162, 39;
+  --hl-bg: #ffe58a;
+  --hl-bg-start: #ffd54a;
+  --hl-bg-end: #fff3c4;
+  --hl-ring-rgb: 255, 213, 74;
+
+  /* 实色主按钮上的前景色，以及弹层背后的遮罩 */
+  --on-accent-btn: #ffffff;
+  --scrim: rgba(20, 18, 16, 0.42);
+  --scrim-drawer: rgba(31, 39, 51, 0.26);
+
+  /* 毛玻璃背景（topnav / 悬浮按钮） */
+  --nav-bg: rgba(250, 250, 247, 0.92);
+  --glass-bg: rgba(255, 255, 255, 0.92);
+
+  /* 按钮专用：暗色下 accent 太浅、白字对比度不足，按钮背景单独加深 */
+  --accent-btn: var(--accent);
+  --on-ink: #ffffff;  /* ink 背景上的文字色 */
+  --on-signal: var(--ink);  /* signal 背景上的文字色 */
+
+  /* 字体 */
+  --font-body: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",
+               -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: "Songti SC", "Noto Serif CJK SC", "PingFang SC", Georgia, serif;
+  --font-mono: "SF Mono", "Monaco", "Menlo", "Consolas", monospace;
+
+  /* 间距 */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --sp-7: 48px;
+  --sp-8: 64px;
+
+  /* 圆角 */
+  --r-sm: 6px;
+  --radius-sm: var(--r-sm);  /* 兼容旧引用 */
+  --r-md: 10px;
+  --r-lg: 16px;
+  --r-xl: 24px;
+
+  /* 阴影 */
+  --sh-1: 0 1px 2px rgba(31, 39, 51, 0.04), 0 2px 6px rgba(31, 39, 51, 0.04);
+  --sh-2: 0 4px 12px rgba(31, 39, 51, 0.06), 0 12px 32px rgba(31, 39, 51, 0.06);
+  --sh-3: 0 8px 24px rgba(31, 39, 51, 0.08), 0 24px 64px rgba(31, 39, 51, 0.10);
+
+  /* 布局 */
+  --nav-h: 56px;
+  --max-w: 1280px;
+  --max-w-list: 1000px;  /* 列表 / 检索 / 自检等偏宽版面 */
+  --max-w-read: 1120px;  /* 阅读页 / 系统总结两栏版面 */
+}
+
+/* 暗色模式：中性深灰色板，与亮色纸感体系呼应 */
+/* 未手动选择时跟随系统；选择过（data-theme）后由属性覆盖 */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    /* 色板 */
+    --ink: #ecedf1;
+    --ink-soft: #b7bcc3;
+    /* 三底色均过 AA 4.5:1：paper 5.90 / surface 4.80 / paper-deep 5.29 */
+    --ink-muted: #9ba1a9;
+    --paper: #1c1d1f;
+    --paper-deep: #26272a;
+    --surface: #2e2f33;
+    --line: rgba(236, 238, 242, 0.10);
+    --line-strong: rgba(236, 238, 242, 0.18);
+
+    /* 强调色：提亮以适应深底 */
+    --accent: #7ba3cc;
+    --accent-soft: rgba(123, 163, 204, 0.12);
+    --accent-strong: rgba(123, 163, 204, 0.22);
+    --signal: #e0c060;
+
+    /* badge 色 */
+    --badge-glossary-bg: rgba(123, 163, 204, 0.15);
+    --badge-glossary-ink: #8ab4d8;
+    --badge-unit-bg: rgba(110, 180, 140, 0.15);
+    --badge-unit-ink: #7cc49a;
+    --badge-framework-bg: rgba(160, 140, 200, 0.15);
+    --badge-framework-ink: #b9abe2;
+    --badge-rule-bg: rgba(224, 192, 96, 0.15);
+    --badge-rule-ink: var(--warn-ink);
+    --badge-methodology-bg: rgba(220, 130, 160, 0.15);
+    --badge-methodology-ink: var(--danger-ink);
+
+    /* 语义色 */
+    --danger: #dc82a0;
+    --danger-ink: #e594ab;
+    --danger-soft: rgba(220, 130, 160, 0.12);
+    --warn-ink: #d4b850;
+    --signal-deep: var(--warn-ink);
+    --limits-title: var(--warn-ink);
+    --success: #7fb894;
+    --success-soft: rgba(127, 184, 148, 0.12);
+
+    /* 复习卡类型标签底色 */
+    --pill-recall: #7ba3cc;
+    --pill-apply: #8aaa6a;
+    --pill-cloze: #c4a060;
+    --pill-boundary: #dc82a0;
+    --pill-probe: #86b4c9;
+    --pill-tension: #b3a6d6;
+
+    /* 高亮 */
+    --signal-rgb: 224, 192, 96;
+    --hl-bg: #6b5a1e;
+    --hl-ink: #ffe58a;
+
+    /* 遮罩 */
+    --scrim: rgba(0, 0, 0, 0.52);
+    --scrim-drawer: rgba(0, 0, 0, 0.40);
+
+    /* 毛玻璃背景 */
+    --nav-bg: rgba(28, 29, 31, 0.92);
+    --glass-bg: rgba(46, 47, 51, 0.92);
+
+    /* 按钮专用 */
+    --accent-btn: #3d6a99;  /* 白字对比度 5.61:1 */
+    --on-ink: #1c1d1f;      /* 深字在浅 ink 背景上 */
+    --on-signal: #1c1d1f;   /* 深字在亮金色背景上，对比度 9.69:1 */
+
+    /* 阴影：深底上用更深的投影 */
+    --sh-1: 0 1px 2px rgba(0, 0, 0, 0.24), 0 2px 6px rgba(0, 0, 0, 0.20);
+    --sh-2: 0 4px 12px rgba(0, 0, 0, 0.32), 0 12px 32px rgba(0, 0, 0, 0.28);
+    --sh-3: 0 8px 24px rgba(0, 0, 0, 0.40), 0 24px 64px rgba(0, 0, 0, 0.36);
+  }
+}
+
+/* 阅读页工具栏手动切换深色 */
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ink: #ecedf1;
+  --ink-soft: #b7bcc3;
+  --ink-muted: #9ba1a9;
+  --paper: #1c1d1f;
+  --paper-deep: #26272a;
+  --surface: #2e2f33;
+  --line: rgba(236, 238, 242, 0.10);
+  --line-strong: rgba(236, 238, 242, 0.18);
+  --accent: #7ba3cc;
+  --accent-soft: rgba(123, 163, 204, 0.12);
+  --accent-strong: rgba(123, 163, 204, 0.22);
+  --signal: #e0c060;
+  --badge-glossary-bg: rgba(123, 163, 204, 0.15);
+  --badge-glossary-ink: #8ab4d8;
+  --badge-unit-bg: rgba(110, 180, 140, 0.15);
+  --badge-unit-ink: #7cc49a;
+  --badge-framework-bg: rgba(160, 140, 200, 0.15);
+  --badge-framework-ink: #b9abe2;
+  --badge-rule-bg: rgba(224, 192, 96, 0.15);
+  --badge-rule-ink: var(--warn-ink);
+  --badge-methodology-bg: rgba(220, 130, 160, 0.15);
+  --badge-methodology-ink: var(--danger-ink);
+  --danger: #dc82a0;
+  --danger-ink: #e594ab;
+  --danger-soft: rgba(220, 130, 160, 0.12);
+  --warn-ink: #d4b850;
+  --signal-deep: var(--warn-ink);
+  --limits-title: var(--warn-ink);
+  --success: #7fb894;
+  --success-soft: rgba(127, 184, 148, 0.12);
+  --pill-recall: #7ba3cc;
+  --pill-apply: #8aaa6a;
+  --pill-cloze: #c4a060;
+  --pill-boundary: #dc82a0;
+  --pill-probe: #86b4c9;
+  --pill-tension: #b3a6d6;
+  --signal-rgb: 224, 192, 96;
+  --hl-bg: #6b5a1e;
+  --hl-ink: #ffe58a;
+  --scrim: rgba(0, 0, 0, 0.52);
+  --scrim-drawer: rgba(0, 0, 0, 0.40);
+  --nav-bg: rgba(28, 29, 31, 0.92);
+  --glass-bg: rgba(46, 47, 51, 0.92);
+  --accent-btn: #3d6a99;
+  --on-ink: #1c1d1f;
+  --on-signal: #1c1d1f;
+  --sh-1: 0 1px 2px rgba(0, 0, 0, 0.24), 0 2px 6px rgba(0, 0, 0, 0.20);
+  --sh-2: 0 4px 12px rgba(0, 0, 0, 0.32), 0 12px 32px rgba(0, 0, 0, 0.28);
+  --sh-3: 0 8px 24px rgba(0, 0, 0, 0.40), 0 24px 64px rgba(0, 0, 0, 0.36);
+}

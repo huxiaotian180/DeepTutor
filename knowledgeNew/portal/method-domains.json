@@ -1,0 +1,5 @@
+{
+  "_comment": "方法域人工标注：仅用于书内 page.json 缺 domain 的方法，构建期优先于关键词推断。键为 <slug>::<methodId>，值为 11 个规范域之一。",
+  "version": 1,
+  "domains": {}
+}

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>整套试卷 · 知识库</title>
+  <meta name="description" content="按题型查看整份模拟试卷，逐题展开参考答案，可打印。">
+  <link rel="stylesheet" href="/styles/tokens.css">
+  <link rel="stylesheet" href="/styles/base.css">
+  <link rel="stylesheet" href="/styles/exam.css">
+</head>
+<body>
+  <nav class="topnav">
+    <a href="/" class="brand"><svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 5.2A2.2 2.2 0 0 1 5.2 3H10v18H5.2A2.2 2.2 0 0 1 3 18.8V5.2Z" fill="currentColor" opacity=".3"/><path d="M12.6 3h6.2A2.2 2.2 0 0 1 21 5.2v13.6A2.2 2.2 0 0 1 18.8 21h-6.2V3Z" fill="currentColor" opacity=".62"/></svg>知识库</a>
+    <div class="nav-links">
+      <a href="/">书架</a>
+      <a href="/methods/">方法库</a>
+      <a href="/glossary/">术语库</a>
+      <a href="/review/" class="active">自检</a>
+      <a href="/library/">资料库</a>
+    </div>
+  </nav>
+
+  <main class="page-main exam-main">
+    <section class="paper-hero">
+      <div class="paper-kicker"><a href="/review/">← 回自检</a></div>
+      <h1>整套试卷</h1>
+      <p class="paper-sub" id="paper-sub">按题型看完整份模拟试卷，先自己作答，再展开参考答案。</p>
+      <div class="collection-switch" id="collection-switch" hidden></div>
+      <div class="paper-toolbar">
+        <select id="book-select" aria-label="选择试卷"></select>
+        <div class="paper-mode">
+          <button type="button" id="mock-toggle" aria-pressed="false">闭卷演练</button>
+          <span class="paper-timer" id="paper-timer" hidden>00:00</span>
+          <span class="paper-progress" id="paper-progress" hidden></span>
+          <button type="button" id="mock-finish" hidden>结束演练</button>
+        </div>
+        <div class="paper-actions">
+          <button type="button" id="expand-all">展开全部答案</button>
+          <button type="button" id="collapse-all">收起全部答案</button>
+          <button type="button" id="print-paper">打印</button>
+        </div>
+        <a class="paper-cards" id="cards-link" href="/review/">用自检卡逐题复习 →</a>
+      </div>
+      <div class="paper-meta" id="paper-meta" aria-live="polite"></div>
+    </section>
+
+    <div id="paper">
+      <div class="paper-loading">正在加载试卷…</div>
+    </div>
+
+    <div id="mock-summary" class="mock-summary" hidden></div>
+  </main>
+
+  <script type="module" src="/scripts/exam.js"></script>
+  <script type="module" src="/scripts/command-palette.js"></script>
+</body>
+</html>

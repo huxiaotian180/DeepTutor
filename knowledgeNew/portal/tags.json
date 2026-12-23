@@ -1,0 +1,33 @@
+{
+  "_comment": "每本书的主题标签。key 为 slug，value 为标签数组。用于首页筛选。",
+  "he-management-goal-oriented": [
+    "客户价值",
+    "决策",
+    "经营",
+    "时间管理"
+  ],
+  "he-management-operating-vs-management-goals": [
+    "经营",
+    "客户价值",
+    "决策",
+    "商业思维"
+  ],
+  "he-managing-up-why": [
+    "客户价值",
+    "经营",
+    "职业发展",
+    "战略"
+  ],
+  "he-management-personal-team-goal-alignment": [
+    "决策",
+    "经营",
+    "职业发展",
+    "客户价值"
+  ],
+  "he-leadership-essence": [
+    "领导力",
+    "管理",
+    "变化",
+    "责任"
+  ]
+}

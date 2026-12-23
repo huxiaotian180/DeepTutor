@@ -1,0 +1,15 @@
+{
+  "name": "knowledge-portal",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "极简静态书架门户：展示工作区内含 HTML 的文件夹",
+  "scripts": {
+    "build": "node build.mjs",
+    "serve": "cd ../dist && python3 -m http.server 8099",
+    "clean": "rm -rf ../dist"
+  },
+  "engines": {
+    "node": ">=16"
+  }
+}

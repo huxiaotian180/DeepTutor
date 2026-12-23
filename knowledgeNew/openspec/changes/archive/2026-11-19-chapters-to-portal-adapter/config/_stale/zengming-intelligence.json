@@ -1,0 +1,25 @@
+{
+  "_auto": true,
+  "_note": "由构建自动生成（机械摘要）。确认后删除 _auto/_note，并按需精修 hero 与 methodology。",
+  "meta": {
+    "title": "智能：AI 时代的商业、组织与战略的本质",
+    "creator": "曾鸣",
+    "sourceType": "book",
+    "mode": "overview",
+    "pageId": "zengming-intelligence-v1",
+    "learningDepth": "systematic",
+    "language": "zh-CN",
+    "initialTheme": "warm-paper"
+  },
+  "hero": {
+    "eyebrow": "知识库 · 7 章 · 系统梳理",
+    "title": "智能：AI 时代的商业、组织与战略的本质",
+    "lede": "本书共 7 章，系统梳理核心框架、方法与边界。",
+    "thesis": "围绕《智能：AI 时代的商业、组织与战略的本质》的核心框架与可执行方法。"
+  },
+  "methodChapters": {},
+  "methodology": {
+    "problem": "",
+    "outcome": "围绕《智能：AI 时代的商业、组织与战略的本质》的核心框架与可执行方法。"
+  }
+}

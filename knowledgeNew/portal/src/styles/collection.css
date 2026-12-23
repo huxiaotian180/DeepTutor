@@ -1,0 +1,291 @@
+/* collection.css — 一级集合页 */
+
+.collection-main {
+  max-width: var(--max-w);
+  margin: 0 auto;
+  padding: var(--sp-6) var(--sp-5) var(--sp-8);
+}
+
+.collection-hero {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: var(--sp-5);
+  align-items: start;
+  padding-bottom: var(--sp-5);
+  border-bottom: 1px solid var(--line);
+}
+
+.collection-hero-cover img {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: var(--r-md);
+  box-shadow: var(--sh-2);
+}
+
+.collection-hero-info {
+  min-width: 0;
+}
+
+.collection-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(26px, 3.4vw, 34px);
+  line-height: 1.25;
+  color: var(--ink);
+}
+
+.collection-lede {
+  margin: 10px 0 0;
+  font-size: 14.5px;
+  line-height: 1.7;
+  color: var(--ink-soft);
+}
+
+.collection-thesis {
+  margin: var(--sp-4) 0 0;
+  padding: 10px 14px;
+  background: var(--accent-soft);
+  border-radius: var(--r-sm);
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: var(--ink-soft);
+}
+
+.collection-facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-3);
+  margin-top: var(--sp-4);
+}
+
+.collection-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.collection-tags .tag {
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  font-size: 11px;
+  color: var(--ink-muted);
+}
+
+.collection-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+  margin-top: var(--sp-4);
+}
+/* 系列页三个入口并排：比全局按钮收一档，避免 CTA 区过重 */
+.collection-actions .btn-primary,
+.collection-actions .btn-ghost {
+  padding: 8px 16px;
+  font-size: 14px;
+  border-radius: var(--r-sm);
+}
+
+.collection-list {
+  margin-top: var(--sp-6);
+}
+
+.collection-list-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-4);
+}
+
+.collection-list-head h2 {
+  margin: 0;
+  font-size: 18px;
+  color: var(--ink);
+}
+
+.collection-list-count {
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+
+.collection-grid {
+  display: grid;
+  /* 单书系列也铺满整行，三书及以上自动排成多列 */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: var(--sp-4);
+}
+
+.collection-book {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  gap: var(--sp-3);
+  padding: var(--sp-3);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--sh-1);
+  text-decoration: none;
+  color: inherit;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.collection-book:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--sh-2);
+  border-color: var(--line-strong);
+}
+
+.collection-book-cover {
+  width: 72px;
+  height: 96px;
+  object-fit: cover;
+  border-radius: var(--r-sm);
+  box-shadow: var(--sh-1);
+}
+
+.collection-book-body {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.collection-book-eyebrow {
+  margin: 0 0 2px;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+}
+
+.collection-book-title {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--ink);
+}
+
+.collection-book-lede {
+  margin: 6px 0 0;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--ink-muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.collection-book-meta {
+  margin-top: auto;
+  padding-top: 6px;
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  font-size: 11.5px;
+  color: var(--ink-muted);
+}
+
+.collection-book-enter {
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+.collection-back {
+  margin-top: var(--sp-6);
+  font-size: 14px;
+}
+
+.collection-empty {
+  max-width: 560px;
+  margin: 12vh auto 0;
+  text-align: center;
+}
+
+.collection-empty-kicker {
+  margin: 0 0 var(--sp-2);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.collection-empty h1 {
+  margin: 0 0 var(--sp-3);
+  font-family: var(--font-display);
+  font-size: 30px;
+}
+
+.collection-empty-text {
+  margin: 0 0 var(--sp-4);
+  color: var(--ink-muted);
+  line-height: 1.7;
+}
+
+@media (max-width: 880px) {
+  .collection-main {
+    padding: var(--sp-5) var(--sp-4) var(--sp-7);
+  }
+  .collection-hero {
+    grid-template-columns: 150px minmax(0, 1fr);
+    gap: var(--sp-4);
+  }
+}
+
+@media (max-width: 560px) {
+  .collection-hero {
+    /* 手机端不再把标题和说明折到封面下方，缩小封面后保持左右两栏 */
+    grid-template-columns: 104px minmax(0, 1fr);
+    gap: var(--sp-3);
+  }
+  .collection-hero-cover {
+    max-width: none;
+  }
+  .collection-title {
+    font-size: 24px;
+  }
+  .collection-lede {
+    margin-top: 6px;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  /* 窄栏里三个入口保持一行：收窄按钮内边距，不折行 */
+  .collection-actions {
+    flex-wrap: nowrap;
+    gap: 6px;
+    margin-top: var(--sp-3);
+  }
+  .collection-actions .btn-primary,
+  .collection-actions .btn-ghost {
+    min-height: 44px;
+    padding: 8px 12px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  .collection-book {
+    grid-template-columns: 66px minmax(0, 1fr);
+    gap: 10px;
+    padding: 10px;
+  }
+  .collection-book-cover {
+    width: 66px;
+    height: 88px;
+  }
+  .collection-book-title {
+    font-size: 14px;
+  }
+}
+
+/* 360px 级窄屏再让封面缩一档，保证三个入口仍在一行 */
+@media (max-width: 380px) {
+  .collection-hero {
+    grid-template-columns: 88px minmax(0, 1fr);
+    gap: 10px;
+  }
+}
+
+/* 320px 级超窄屏：宁可换行，也不要横向顶出页面 */
+@media (max-width: 340px) {
+  .collection-actions { flex-wrap: wrap; }
+}

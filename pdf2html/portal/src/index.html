@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>前沿洞见</title>
+  <link rel="manifest" href="assets/manifest.webmanifest">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles/shelf.css">
+</head>
+<body>
+  <div class="ambient" aria-hidden="true"></div>
+
+  <header class="masthead" id="masthead">
+    <a class="brand" href="#/" aria-label="前沿洞见 · 返回书架">
+      <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 5.2A2.2 2.2 0 0 1 5.2 3H10v18H5.2A2.2 2.2 0 0 1 3 18.8V5.2Z" fill="currentColor" opacity=".38"/><path d="M12.6 3h6.2A2.2 2.2 0 0 1 21 5.2v13.6A2.2 2.2 0 0 1 18.8 21h-6.2V3Z" fill="currentColor" opacity=".82"/></svg>
+      <span class="brand-name">前沿洞见</span>
+    </a>
+
+    <div class="masthead-right">
+      <div class="search" id="search">
+        <button type="button" class="search-btn" id="search-btn" aria-label="搜索标题" aria-expanded="false" title="搜索标题">
+          <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m13.4 13.4 3.4 3.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </button>
+        <div class="search-field" id="search-field" hidden>
+          <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m13.4 13.4 3.4 3.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          <input id="search-input" type="search" placeholder="搜索标题…" autocomplete="off" aria-label="按标题搜索">
+          <button type="button" class="search-close" id="search-close" aria-label="关闭搜索">×</button>
+        </div>
+      </div>
+      <span class="doc-count" id="doc-count"></span>
+      <button type="button" class="back-btn share-btn" id="share-btn" aria-haspopup="dialog" hidden>
+        <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M10 3.5v9M6.8 6.7 10 3.5l3.2 3.2M4.5 11.5v3.2a2 2 0 0 0 2 2h7a2 2 0 0 0 2-2v-3.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="share-btn-label">分享</span>
+      </button>
+      <button type="button" class="back-btn" id="back-btn" hidden>
+        <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M12.5 4.5 7 10l5.5 5.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span id="back-label">返回书架</span>
+      </button>
+      <button type="button" class="back-btn" id="source-btn" aria-label="原文" hidden>
+        <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M5 2.5h6l4 4v11H5z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M11 2.5v4h4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+        <span class="source-btn-label">原文</span>
+      </button>
+      <span class="viewer-title" id="viewer-title" hidden></span>
+    </div>
+  </header>
+
+  <main class="stage">
+    <section class="shelf-view" id="shelf-view">
+      <p class="shelf-lede"><span class="shelf-lede-clip"><span class="shelf-lede-text">收录在这里的每一篇都值得反复读，从 AI 与组织，到增长与战略，再到管理与成长。</span></span></p>
+      <div class="shelf" id="shelf">
+        <div class="shelf-state">正在整理书架…</div>
+      </div>
+    </section>
+
+    <section class="viewer" id="viewer" hidden>
+      <div class="viewer-loading" id="viewer-loading">正在打开…</div>
+      <iframe id="viewer-frame" title="阅读内容"></iframe>
+    </section>
+
+    <section class="viewer" id="source-viewer" hidden>
+      <div class="viewer-loading" id="source-loading">正在打开原文…</div>
+      <iframe id="source-frame" title="原文"></iframe>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <div class="share-dialog" id="share-dialog" role="dialog" aria-modal="true" aria-labelledby="share-title" hidden>
+    <div class="share-sheet">
+      <div class="share-head">
+        <span class="share-title" id="share-title">分享卡片</span>
+        <button type="button" class="share-close" id="share-close" aria-label="关闭">×</button>
+      </div>
+      <div class="share-preview"><img id="share-image" alt="分享卡片预览"></div>
+      <p class="share-tip" id="share-tip" role="status"></p>
+      <div class="share-actions">
+        <button type="button" class="share-action" id="share-native" hidden>分享图片</button>
+        <a class="share-action" id="share-download" download>下载图片</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="share-dialog qr-dialog" id="qr-dialog" role="dialog" aria-modal="true" aria-labelledby="qr-title" hidden>
+    <div class="share-sheet qr-sheet">
+      <h2 class="qr-title" id="qr-title">分享图片要带二维码吗？</h2>
+      <p class="qr-desc">带二维码：读者长按识别可以打开这篇文章；不带：只保留文章内容。</p>
+      <div class="qr-actions">
+        <button type="button" class="share-action qr-primary" id="qr-yes">是，带二维码</button>
+        <button type="button" class="share-action" id="qr-no">否，不带</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="scripts/shelf.js"></script>
+</body>
+</html>

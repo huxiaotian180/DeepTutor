@@ -1,0 +1,184 @@
+/* materials.css — 资料库页：页头与分组标题复用 library.css，链接以独立卡片直接列出 */
+
+/* 页头：标题一行，计数与「全部展开 / 折叠」按钮同行放在标题下方 */
+.page-library .lib-hero .lib-sub-row {
+  align-items: center;
+  margin: 0;
+}
+.page-library .lib-hero .lib-meta {
+  margin: 0;
+  white-space: nowrap;
+}
+
+@media (min-width: 980px) {
+  .page-library .lib-hero {
+    padding-bottom: var(--sp-4);
+    margin-bottom: var(--sp-4);
+  }
+  .page-library .lib-hero h1 {
+    margin: 0 0 var(--sp-3);
+    font-size: 34px;
+    letter-spacing: 0.5px;
+  }
+}
+
+/* 「全部折叠 / 全部展开」：沿用术语库同款小按钮，窄屏下不再放大 */
+.page-library .lib-hero .lib-sub-toggle { min-height: 30px; padding: 3px 10px; font-size: 12px; }
+
+/* 分组标题即折叠按钮：整行可点，右侧数字后带折叠箭头 */
+button.lib-group-header {
+  width: 100%;
+  min-height: 44px;
+  margin: 0 0 var(--sp-3);
+  padding: var(--sp-1) 0 var(--sp-2);
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  font-family: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+button.lib-group-header:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.mat-chevron {
+  width: 9px;
+  height: 9px;
+  margin-left: var(--sp-2);
+  border-right: 1.5px solid var(--ink-muted);
+  border-bottom: 1.5px solid var(--ink-muted);
+  transform: rotate(45deg) translate(-2px, -2px);
+  transition: transform 0.2s ease;
+}
+.lib-group.is-collapsed .mat-chevron { transform: rotate(-45deg) translate(-1px, -1px); }
+.lib-group.is-collapsed ul.mat-list { display: none; }
+.lib-group.is-collapsed button.lib-group-header { margin-bottom: 0; }
+/* 分组名短、不需要像书名那样为计数让位：窄屏也保持「分组名 … 数字 箭头」同一行 */
+.page-library button.lib-group-header { grid-template-columns: auto 1fr auto; align-items: center; }
+.page-library .lib-group-header .count { grid-column: auto; }
+.lib-group-header .book-title + .mat-chevron { margin-left: auto; }
+/* 分组名是 h2（让读屏器能按标题跳转），清掉 UA 默认的 h2 外边距 */
+.page-library .lib-group-header h2.book-title { margin: 0; }
+
+/* 链接列表：整行可点的平铺行（标题靠左、「打开」靠右），不用半宽卡片。
+   每组通常只有一两条资料，两列卡片会让右半边一直空着；
+   列表底部一道细线与分组标题下的线呼应，把每组收成一个整块 */
+ul.mat-list {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 var(--sp-1);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
+  align-items: start;
+  border-bottom: 1px solid var(--line);
+}
+
+.mat-file {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-height: 48px;
+  padding: var(--sp-2) var(--sp-3);
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--ink);
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.15s ease;
+}
+a.mat-file:hover { background: var(--accent-soft); }
+a.mat-file:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.mat-file.is-disabled { color: var(--ink-muted); }
+.mat-file.is-disabled .mat-file-label { font-weight: 400; }
+
+.mat-file-label {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+/* 「打开 ›」弱化成描边样式：整行已经是链接，不用实心按钮抢视线；行悬停时才强调 */
+.mat-file-open {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-muted);
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+a.mat-file:hover .mat-file-open { color: var(--accent); border-color: var(--accent); }
+
+.mat-state {
+  flex: none;
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+.mat-state { color: var(--signal-deep); background: var(--badge-rule-bg); padding: 2px 8px; border-radius: 999px; }
+
+/* 内嵌查看模式：返回栏 + 内嵌页面，整体高度由 fitView 按顶栏实际高度计算，撑满剩余视口 */
+.mat-view {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.mat-view-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding: var(--sp-2) 0 var(--sp-3);
+}
+.mat-view-bar .lib-sub-toggle { flex: none; min-height: 30px; padding: 3px 10px; font-size: 12px; }
+/* 全屏时占满整个屏幕：返回栏留在顶部，内嵌页面填满其余部分 */
+.mat-view:fullscreen {
+  width: 100%;
+  height: 100% !important;
+  padding: 0 var(--sp-3) var(--sp-3);
+  box-sizing: border-box;
+  background: Canvas;
+}
+.mat-view-title {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mat-view iframe {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: #fff;
+}
+
+.mat-empty {
+  padding: var(--sp-7);
+  text-align: center;
+  color: var(--ink-muted);
+  font-size: 14px;
+}
+.mat-empty .big { font-size: 17px; color: var(--ink-soft); margin-bottom: var(--sp-2); }
+.mat-empty .lib-sub-toggle { margin-top: var(--sp-4); min-height: 44px; font-size: 14px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .mat-file, .mat-file-open { transition: none; }
+}

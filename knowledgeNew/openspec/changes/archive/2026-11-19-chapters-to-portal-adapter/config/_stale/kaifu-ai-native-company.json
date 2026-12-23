@@ -1,0 +1,27 @@
+{
+  "_auto": true,
+  "_note": "由构建自动生成（机械摘要）。确认后删除 _auto/_note，并按需精修 hero 与 methodology。",
+  "meta": {
+    "title": "AI 未来已来：CEO、组织、个人的时代红利",
+    "creator": "李开复",
+    "sourceType": "book",
+    "mode": "overview",
+    "pageId": "kaifu-ai-native-company-v1",
+    "learningDepth": "systematic",
+    "language": "zh-CN",
+    "initialTheme": "warm-paper"
+  },
+  "hero": {
+    "eyebrow": "知识库 · 12 章 · 系统梳理",
+    "title": "AI 未来已来：CEO、组织、个人的时代红利",
+    "lede": "本书共 12 章，系统梳理核心框架、方法与边界。",
+    "thesis": "围绕《AI 未来已来：CEO、组织、个人的时代红利》的核心框架与可执行方法。"
+  },
+  "methodChapters": {
+    "数据飞轮五步": 6
+  },
+  "methodology": {
+    "problem": "",
+    "outcome": "围绕《AI 未来已来：CEO、组织、个人的时代红利》的核心框架与可执行方法。"
+  }
+}

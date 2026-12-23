@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>阅读 · 知识库</title>
+  <link rel="stylesheet" href="/styles/tokens.css">
+  <link rel="stylesheet" href="/styles/base.css">
+  <link rel="stylesheet" href="/styles/reader.css">
+  <link rel="stylesheet" href="/styles/evidence.css">
+</head>
+<body>
+  <div class="reader-progress" id="reader-progress" aria-hidden="true"><span></span></div>
+  <nav class="topnav">
+    <a href="/" class="brand"><svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 5.2A2.2 2.2 0 0 1 5.2 3H10v18H5.2A2.2 2.2 0 0 1 3 18.8V5.2Z" fill="currentColor" opacity=".3"/><path d="M12.6 3h6.2A2.2 2.2 0 0 1 21 5.2v13.6A2.2 2.2 0 0 1 18.8 21h-6.2V3Z" fill="currentColor" opacity=".62"/></svg>知识库</a>
+    <div class="nav-links">
+      <a href="/">书架</a>
+      <a href="/methods/">方法库</a>
+      <a href="/glossary/">术语库</a>
+      <a href="/review/">自检</a>
+      <a href="/library/">资料库</a>
+    </div>
+  </nav>
+
+  <div class="reader" id="reader">
+    <aside class="reader-side" id="reader-side">
+      <div class="side-head">
+        <a class="side-back" id="back-facade" href="/">← 返回书页</a>
+        <div class="side-book" id="side-book-title">加载中…</div>
+      </div>
+
+      <select class="unit-select" id="unit-select" aria-label="选择单元"></select>
+      <nav class="unit-list" id="unit-list" aria-label="全书单元目录"></nav>
+
+      <div class="side-foot" id="side-foot"></div>
+    </aside>
+
+    <main class="reader-main" id="reader-main">
+      <header class="reader-head" id="reader-head"></header>
+      <div class="segment-nav" id="segment-nav"></div>
+      <article class="unit-body md-body" id="unit-body">
+        <div class="loading">正在加载…</div>
+      </article>
+      <div class="unit-provenance" id="unit-provenance"></div>
+      <div class="unit-review" id="unit-review"></div>
+      <div class="reader-pager" id="reader-pager"></div>
+    </main>
+  </div>
+
+  <script type="module" src="/scripts/read.js"></script>
+  <script type="module" src="/scripts/command-palette.js"></script>
+</body>
+</html>
