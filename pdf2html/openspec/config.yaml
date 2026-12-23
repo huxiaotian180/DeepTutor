@@ -1,7 +1,0 @@
-schema: spec-driven
-
-context: |
-  项目：知识库门户（portal/），把工作区根下 9 本 learn-from-materials 学习包聚合为静态站点，产物输出到仓库根 dist/。
-  约束一：零前端构建。build.mjs 只用 Node 标准库，需在 Node 16 上可跑（无全局 fetch、不支持 Vite 5）；前端为原生 HTML/CSS/JS，重依赖走 CDN。
-  约束二：素材以 *.page.json 为书籍存在性的唯一判据；ai-career-competition 是精简包（无 delivery.json、无 learnkb），阅读与复习相关功能对它降级处理。
-  约束三：需求基线在 openspec/specs/（8 个 capability），已归档 change 在 openspec/changes/archive/。改行为前先对照主 spec 判断是「补齐」还是「新增」。
