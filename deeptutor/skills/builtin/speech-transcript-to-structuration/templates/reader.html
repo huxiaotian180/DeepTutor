@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{TITLE}}</title>
+  <meta name="description" content="按讲者大纲重排的结构化讲稿：正文逐字保留原稿，只纠正有依据的错误。">
+  <link rel="stylesheet" href="./styles/reader.css">
+</head>
+<body>
+  <div class="progress" id="progress"></div>
+
+  <header class="hero">
+    <div class="hero-inner">
+      <h1>{{TITLE}}</h1>
+      <ul class="stats">
+{{STATS}}
+      </ul>
+    </div>
+  </header>
+
+  <div class="shell">
+    <aside class="side">
+      <div class="side-head">大纲 · 讲者自己的章节</div>
+      <nav id="outline" aria-label="章节大纲">
+{{NAV}}
+      </nav>
+    </aside>
+
+    <main class="main">
+      <div class="toolbar">
+        <label class="search"><input id="q" type="search" placeholder="在正文中搜索…" autocomplete="off"></label>
+      </div>
+      <div id="search-info" class="search-info" hidden></div>
+
+      <article class="article" id="article">
+{{BODY}}
+      </article>
+    </main>
+  </div>
+
+  <script type="module" src="./scripts/reader.js"></script>
+</body>
+</html>
