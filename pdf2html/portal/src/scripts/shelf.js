@@ -423,12 +423,32 @@ const isWeChat = /MicroMessenger/i.test(navigator.userAgent);
 
 let shareFile = null;
 let shareBusy = false;
+let shareDownloadUrl = '';
+
+// 下载文件名直接用文章主题名；斜杠、半角冒号等在各端文件名里非法的字符换成空格
+function shareFileTitle(title) {
+  const cleaned = String(title || '')
+    .replace(/[\\/:*?"<>|\u0000-\u001f]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .replace(/^[\s.]+|[\s.]+$/g, '');
+  return cleaned.slice(0, 80) || '前沿洞见';
+}
+
+// 释放上一次生成的 blob 地址；延后几秒再回收，避免用户刚点下载就拿到失效地址
+function releaseShareDownloadUrl() {
+  if (!shareDownloadUrl) return;
+  const url = shareDownloadUrl;
+  shareDownloadUrl = '';
+  shareDownload.removeAttribute('href');
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
 
 function closeShare() {
   if (shareDialog.hidden) return;
   shareDialog.hidden = true;
   shareFile = null;
   shareImage.removeAttribute('src');
+  releaseShareDownloadUrl();
   if (!shareBtn.hidden) shareBtn.focus();
 }
 
@@ -451,12 +471,18 @@ async function openShare(withQr) {
     }
     const { dataUrl } = await renderArticleImage(frame.contentDocument, link);
     if (shareDialog.hidden) return;
-    shareImage.src = dataUrl;
-    shareImage.hidden = false;
-    shareDownload.href = dataUrl;
-    shareDownload.download = `${doc.title}.png`;
     const blob = await (await fetch(dataUrl)).blob();
-    shareFile = new File([blob], 'share.png', { type: 'image/png' });
+    if (shareDialog.hidden) return;
+    const fileName = `${shareFileTitle(doc.title)}.png`;
+    // 用 blob 地址而不是 data 地址：手机浏览器不认 data 链接上的 download 文件名，
+    // 会把图片存成一串哈希且没有扩展名；blob 地址配 download 才会按主题名保存
+    releaseShareDownloadUrl();
+    shareDownloadUrl = URL.createObjectURL(blob);
+    shareImage.src = shareDownloadUrl;
+    shareImage.hidden = false;
+    shareDownload.href = shareDownloadUrl;
+    shareDownload.download = fileName;
+    shareFile = new File([blob], fileName, { type: 'image/png' });
     // 非微信环境下，浏览器支持时调起系统分享面板
     shareNative.hidden = isWeChat || !(navigator.canShare && navigator.canShare({ files: [shareFile] }));
     shareTip.textContent = isWeChat
