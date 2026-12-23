@@ -10,14 +10,13 @@ body, outline and search so the reader is not interrupted by meta information.
 It never adds, rewrites or reorders body text; the script asserts that the
 joined body text of the page equals the joined body text of the Markdown.
 
-usage: render_reader.py 成品.md [-o 输出目录] [--force]
-writes: <outdir>/index.html, <outdir>/styles/reader.css, <outdir>/scripts/reader.js
+usage: render_reader.py 成品.md [-o 输出目录] [--name 项目名] [--force]
+writes: <outdir>/<项目名>.html (CSS 与 JS 全部内联的单文件页面)
 """
 import argparse
 import html
 import os
 import re
-import shutil
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -126,8 +125,9 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("md")
     ap.add_argument("-o", "--outdir", default=".")
+    ap.add_argument("--name", help="HTML 文件名（不含 .html），默认取输出目录的项目名")
     ap.add_argument("--force", action="store_true",
-                    help="覆盖已存在的 styles/reader.css 或 scripts/reader.js")
+                    help="兼容旧命令；单文件模式总是覆盖同名 HTML")
     a = ap.parse_args()
 
     with open(a.md, encoding="utf-8") as f:
@@ -156,11 +156,17 @@ def main() -> None:
 
     with open(os.path.join(TPL, "reader.html"), encoding="utf-8") as f:
         tpl = f.read()
+    with open(os.path.join(TPL, "reader.css"), encoding="utf-8") as f:
+        css = f.read()
+    with open(os.path.join(TPL, "reader.js"), encoding="utf-8") as f:
+        js = f.read()
     page = (
         tpl.replace("{{TITLE}}", esc(doc["title"]))
         .replace("{{STATS}}", stats_html)
         .replace("{{NAV}}", nav_html)
         .replace("{{BODY}}", "\n".join("          " + b for b in body_html.splitlines()))
+        .replace("{{CSS}}", css)
+        .replace("{{JS}}", js)
     )
     if "{{" in page:
         left = sorted(set(re.findall(r"\{\{[A-Z_]+\}\}", page)))
@@ -174,21 +180,18 @@ def main() -> None:
         sys.exit("HTML 正文与 Markdown 正文不一致，已中止写入。")
 
     outdir = a.outdir
-    os.makedirs(os.path.join(outdir, "styles"), exist_ok=True)
-    os.makedirs(os.path.join(outdir, "scripts"), exist_ok=True)
-    for name in ("styles/reader.css", "scripts/reader.js"):
-        dst = os.path.join(outdir, name)
-        if os.path.exists(dst) and not a.force:
-            with open(dst, encoding="utf-8") as f:
-                same = f.read() == open(os.path.join(TPL, os.path.basename(name)), encoding="utf-8").read()
-            if not same:
-                sys.exit(f"{dst} 已存在且内容不同；确认覆盖请加 --force")
-        shutil.copyfile(os.path.join(TPL, os.path.basename(name)), dst)
+    os.makedirs(outdir, exist_ok=True)
+    project = (a.name or os.path.basename(os.path.abspath(outdir))).strip()
+    if project.endswith(".html"):
+        project = project[:-5]
+    if not project:
+        sys.exit("无法确定项目名，请用 --name 指定 HTML 文件名")
+    outpath = os.path.join(outdir, f"{project}.html")
 
-    with open(os.path.join(outdir, "index.html"), "w", encoding="utf-8") as f:
+    with open(outpath, "w", encoding="utf-8") as f:
         f.write(page)
 
-    print(f"page={os.path.join(outdir, 'index.html')} chars={len(page)} "
+    print(f"page={outpath} chars={len(page)} "
           f"nav={len(nav_items)} paragraphs={n_paras} edits={len(doc['edits'])} "
           f"suspects={len(doc['suspects'])} body_match=True")
 

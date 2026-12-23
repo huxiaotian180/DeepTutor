@@ -5,7 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{TITLE}}</title>
   <meta name="description" content="按讲者大纲重排的结构化讲稿：正文逐字保留原稿，只纠正有依据的错误。">
-  <link rel="stylesheet" href="./styles/reader.css">
+  <style>
+{{CSS}}
+  </style>
 </head>
 <body>
   <div class="progress" id="progress"></div>
@@ -39,6 +41,8 @@
     </main>
   </div>
 
-  <script type="module" src="./scripts/reader.js"></script>
+  <script>
+{{JS}}
+  </script>
 </body>
 </html>
