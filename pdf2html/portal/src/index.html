@@ -37,11 +37,14 @@
         <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M12.5 4.5 7 10l5.5 5.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
         <span id="back-label">返回书架</span>
       </button>
-      <button type="button" class="back-btn" id="source-btn" aria-label="原文" hidden>
+      <button type="button" class="back-btn" id="source-btn" hidden>
         <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M5 2.5h6l4 4v11H5z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M11 2.5v4h4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
         <span class="source-btn-label">原文</span>
       </button>
-      <span class="viewer-title" id="viewer-title" hidden></span>
+      <button type="button" class="back-btn" id="sumy-btn" hidden>
+        <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4 5.5h12M4 10h12M4 14.5h8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        <span id="sumy-label">总结</span>
+      </button>
     </div>
   </header>
 
@@ -62,6 +65,11 @@
       <div class="viewer-loading" id="source-loading">正在打开原文…</div>
       <iframe id="source-frame" title="原文"></iframe>
     </section>
+
+    <section class="viewer" id="sumy-viewer" hidden>
+      <div class="viewer-loading" id="sumy-loading">正在打开总结…</div>
+      <iframe id="sumy-frame" title="总结"></iframe>
+    </section>
   </main>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -75,6 +83,7 @@
       <div class="share-preview"><img id="share-image" alt="分享卡片预览"></div>
       <p class="share-tip" id="share-tip" role="status"></p>
       <div class="share-actions">
+        <button type="button" class="share-action" id="share-copy" disabled>复制图片</button>
         <button type="button" class="share-action" id="share-native" hidden>分享图片</button>
         <a class="share-action" id="share-download" download>下载图片</a>
       </div>

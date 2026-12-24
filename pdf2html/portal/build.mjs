@@ -3,7 +3,8 @@
 // 规则：
 //   1. 遍历工作区根目录的一级文件夹（排除 portal / dist / openspec / 隐藏目录）
 //   2. 文件夹里存在 .html 即作为书架的一篇内容，标题取该 HTML 的 <title>
-//   3. 多个 HTML 时优先取与文件夹同名的文件，否则取文件名排序第一个
+//   3. 多个 HTML 时优先取与文件夹同名的文件，否则取文件名排序第一个；
+//      同目录若还有 *-sumy.html，作为该篇的总结页写入 manifest 的 sumy 字段
 //   4. 整个文件夹复制到 dist/docs/<slug>/，页面相对资源可直接引用
 //   5. 文件夹里（含子文件夹）有 .md 即作为该篇的原文（优先与文件夹同名），构建时
 //      渲染成与 HTML 同目录的 <slug>.source.html，地址写入 manifest 的 source 字段；
@@ -95,13 +96,18 @@ async function scanDocs() {
     if (!files.length) continue;
     const pick = (names) => names.find((name) => path.parse(name).name === ent.name) || names.slice().sort()[0];
     const htmlFile = pick(files);
+    // 总结页：优先 <slug>-sumy.html，其次任意 *-sumy.html；主页面本身不参与匹配
+    const sumyFiles = files.filter((name) => name !== htmlFile && /-sumy\.html?$/i.test(name));
+    const sumyFile = sumyFiles.find((name) => path.parse(name).name === `${ent.name}-sumy`)
+      || sumyFiles.slice().sort()[0]
+      || '';
     const mdFile = pick(allFiles.filter((name) => /\.md$/i.test(name)));
     const html = await fs.readFile(path.join(dir, htmlFile), 'utf8');
     // 阅读总结页的 <title> 带“· 阅读总结”后缀，书架上只展示文章标题本身
     const title = (extractTitle(html) || path.parse(htmlFile).name)
       .replace(/\s*[·•]\s*阅读总结\s*$/, '').trim() || path.parse(htmlFile).name;
     const desc = extractDescription(html);
-    docs.push({ slug: ent.name, title, ...(desc ? { desc } : {}), htmlFile, mdFile, dir });
+    docs.push({ slug: ent.name, title, ...(desc ? { desc } : {}), htmlFile, ...(sumyFile ? { sumyFile } : {}), mdFile, dir });
   }
   docs.sort((a, b) => a.slug.localeCompare(b.slug));
   return docs;
@@ -467,6 +473,12 @@ async function build() {
       source = `docs/${encodeURIComponent(doc.slug)}/${encodeURIComponent(sourceFile)}`;
       sourceAbs = path.join(DIST_DIR, 'docs', doc.slug, sourceFile);
     }
+    let sumy = '';
+    let sumyAbs = '';
+    if (doc.sumyFile) {
+      sumy = `docs/${encodeURIComponent(doc.slug)}/${encodeURIComponent(doc.sumyFile)}`;
+      sumyAbs = path.join(DIST_DIR, 'docs', doc.slug, doc.sumyFile);
+    }
     // 地址带上内容版本号：文件内容一变地址就变，浏览器不会继续用旧缓存
     const versioned = async (rel, abs) =>
       `${rel}?v=${createHash('sha1').update(await fs.readFile(abs)).digest('hex').slice(0, 10)}`;
@@ -478,11 +490,14 @@ async function build() {
         `docs/${encodeURIComponent(doc.slug)}/${encodeURIComponent(doc.htmlFile)}`,
         path.join(DIST_DIR, 'docs', doc.slug, doc.htmlFile),
       ),
+      ...(sumy
+        ? { sumy: await versioned(sumy, sumyAbs) }
+        : {}),
       ...(source
         ? { source: await versioned(source, sourceAbs) }
         : {}),
     });
-    console.log(`   ✓ ${doc.slug} → ${doc.title}${source ? '（含原文）' : ''}`);
+    console.log(`   ✓ ${doc.slug} → ${doc.title}${source ? '（含原文）' : ''}${sumy ? '（含总结）' : ''}`);
   }
   for (const img of missingImages) console.warn(`   ⚠ 原文图片不存在：${img}`);
 
