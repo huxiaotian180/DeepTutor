@@ -14,6 +14,7 @@
   -->
   <style>
     :root {
+      color-scheme: light;
       --paper: #f6f2ea;
       --paper-deep: #ece5d8;
       --ink: #1f2a24;
@@ -25,13 +26,17 @@
       --green-soft: #e7efe9;
       --gold: #d9b48f;
       --line: rgba(31, 42, 36, 0.14);
-      --serif: "Songti SC", "Noto Serif SC", "Source Han Serif SC", "STSong", Georgia, serif;
+      --serif: "Songti SC", "Noto Serif SC", "Noto Serif CJK SC", "Source Han Serif SC", "Source Han Serif CN", "STSong", Georgia, serif;
       --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
     }
 
     * { box-sizing: border-box; }
 
-    html { scroll-behavior: smooth; }
+    html {
+      scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+    }
 
     body {
       margin: 0;
@@ -217,7 +222,7 @@
     }
 
     .section-intro {
-      max-width: 700px;
+      max-width: 40em;
       margin: 14px 0 0;
       color: var(--muted);
       font-size: 0.95rem;
@@ -810,7 +815,7 @@
     }
 
     @media (max-width: 620px) {
-      .hero h1 { font-size: clamp(1.7rem, 8.2vw, 2.35rem); }
+      .hero h1 { font-size: clamp(1.65rem, 8vw, 2.1rem); }
       .hero-meta { gap: 16px 28px; }
       .hero-meta strong { font-size: 1.3rem; }
       .shift {
@@ -832,6 +837,57 @@
       html { scroll-behavior: auto; }
       *, *::before, *::after { transition: none !important; animation: none !important; }
     }
+    /* ---------- 字体与清晰度微调：系统默认渲染 + 略深二级文字 + 三档字号 ---------- */
+    :root {
+      --ink-soft: #333f37;
+      --muted: #48554c;
+    }
+
+    /* 浅色正文区用系统默认渲染，避免 antialiased 把中文笔画压薄；深色 Hero 保留原设置 */
+    body {
+      -webkit-font-smoothing: auto;
+      text-rendering: auto;
+    }
+    .hero {
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* 三档字号：正文 1.05rem（16.8px）、辅助 0.95rem（15.2px）、注释/标签 0.875rem（14px），中文在手机上更清晰 */
+    .section-intro { font-size: 1.05rem; }
+    .p-main > p:not(.p-question):not(.p-note) { font-size: 1.05rem; }
+    .hero-meta span { font-size: 0.95rem; color: rgba(244, 239, 230, 0.82); }
+    .hero-cta { font-size: 0.95rem; }
+    .stat-card p { font-size: 0.95rem; }
+    .tl-panel > p { font-size: 0.95rem; }
+    .tl-step { font-size: 0.95rem; }
+    .principles-intro { font-size: 0.95rem; }
+    .p-sub { font-size: 0.95rem; }
+    .shift-box { font-size: 0.95rem; }
+    .p-note { font-size: 0.95rem; }
+    .p-side li { font-size: 0.95rem; }
+    tbody td { font-size: 0.95rem; }
+    .action-top p { font-size: 0.95rem; }
+    .action-count { font-size: 0.95rem; }
+    .try-item { font-size: 0.95rem; }
+    .step-card .s-q { font-size: 0.95rem; }
+    .step-card .s-ex { font-size: 0.95rem; }
+    .step-note { font-size: 0.95rem; }
+    .eyebrow { font-size: 0.875rem; }
+    .stat-card p.stat-source { font-size: 0.875rem; }
+    .tl-tag { font-size: 0.875rem; }
+    .tl-chip { font-size: 0.875rem; }
+    .tl-row { font-size: 0.875rem; }
+    .shift-box span { font-size: 0.875rem; }
+    .p-side h4 { font-size: 0.875rem; }
+    .pull cite { font-size: 0.875rem; }
+    thead th { font-size: 0.875rem; }
+    .mobile-hint { font-size: 0.875rem; }
+    .action-msg { font-size: 0.875rem; }
+    .try-group h4 { font-size: 0.875rem; }
+    .action-foot p, .reset-btn { font-size: 0.875rem; }
+    .footer-note { font-size: 0.875rem; }
+    .step-card .s-num { font-size: 0.875rem; }
+    .step-card .s-ex span { font-size: 0.875rem; }
   </style>
 </head>
 
