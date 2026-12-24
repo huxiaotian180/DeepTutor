@@ -358,6 +358,42 @@ ${folded.count ? `<button type="button" class="fold-fab" id="fold-fab" aria-expa
 `;
 }
 
+// 给 scripts 目录下 ES 模块之间的相对 import 加上被引用文件的内容版本号：
+// 只给 index.html 里的入口脚本加版本号不够——shelf.js 引用的 share-image.js、share-image.js 引用的 qr.js
+// 地址不变，微信内置浏览器等会继续命中旧缓存，刷新页面后分享长图仍按旧逻辑生成
+async function versionModuleImports(dir) {
+  const names = (await fs.readdir(dir, { withFileTypes: true }))
+    .filter((ent) => ent.isFile() && ent.name.endsWith('.js'))
+    .map((ent) => ent.name);
+  const stamped = new Set();
+
+  const stamp = async (name, stack = new Set()) => {
+    if (stamped.has(name) || stack.has(name)) return;
+    stack.add(name);
+    const file = path.join(dir, name);
+    let code = await fs.readFile(file, 'utf8');
+    const specs = [...new Set([...code.matchAll(/(?:from\s+|import\s*\(\s*)(['"])(\.\/[^'"]+?\.js)\1/g)]
+      .map((m) => m[2].slice(2)))]
+      .filter((dep) => names.includes(dep));
+    // 先处理依赖，读到的依赖内容已包含它自己的依赖版本号，版本变化能沿引用链传递
+    for (const dep of specs) await stamp(dep, stack);
+    const versions = new Map();
+    for (const dep of specs) {
+      const hash = createHash('sha1').update(await fs.readFile(path.join(dir, dep))).digest('hex').slice(0, 10);
+      versions.set(dep, hash);
+    }
+    code = code.replace(/(from\s+|import\s*\(\s*)(['"])(\.\/[^'"]+?\.js)\2/g, (full, pre, quote, spec) => {
+      const hash = versions.get(spec.slice(2));
+      return hash ? `${pre}${quote}${spec}?v=${hash}${quote}` : full;
+    });
+    await fs.writeFile(file, code);
+    stamped.add(name);
+    stack.delete(name);
+  };
+
+  for (const name of names) await stamp(name);
+}
+
 // 给外壳页引用的本地资源（样式、脚本、图标、manifest）加上内容版本号：
 // 内容一变地址就变，浏览器不会再用旧缓存，用户刷新就能拿到新版
 async function versionShellAssets() {
@@ -379,6 +415,7 @@ async function build() {
 
   // 复制书架外壳（index.html / styles / scripts / assets）
   await copyDir(SRC_DIR, DIST_DIR);
+  await versionModuleImports(path.join(DIST_DIR, 'scripts'));
   await versionShellAssets();
 
   const docs = await scanDocs();

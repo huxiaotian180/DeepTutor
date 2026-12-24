@@ -478,8 +478,16 @@ async function openShare(withQr) {
     // 会把图片存成一串哈希且没有扩展名；blob 地址配 download 才会按主题名保存
     releaseShareDownloadUrl();
     shareDownloadUrl = URL.createObjectURL(blob);
-    shareImage.src = shareDownloadUrl;
+    // 预览图：微信里长按保存/转发 blob 地址的图片可能拿不到完整数据，改用自带整张图片的 data URL；
+    // 其他浏览器仍用 blob 地址（渲染更稳定且不占一个大字符串），下载链接始终用 blob 地址保留文件名
+    shareImage.src = isWeChat ? dataUrl : shareDownloadUrl;
     shareImage.hidden = false;
+    // WebKit 会保留隐藏前预览框的滚动位置，再次打开分享时把预览滚回顶部
+    const preview = shareImage.parentElement;
+    if (preview) preview.scrollTop = 0;
+    shareImage.onload = () => {
+      if (preview) preview.scrollTop = 0;
+    };
     shareDownload.href = shareDownloadUrl;
     shareDownload.download = fileName;
     shareFile = new File([blob], fileName, { type: 'image/png' });

@@ -13,6 +13,8 @@ const MAX_SCALE = 2; // 输出放大倍数上限（按 1080 宽计，即最宽 2
 const MOBILE_BUDGET = { area: 14000000, height: 15000 };
 const DESKTOP_BUDGET = { area: 48000000, height: 22000 };
 const FOOTER = 330; // 图片底部二维码区域的高度（按 1080 宽计）
+const BOTTOM_PAD = 48; // 正文末尾保留的底部留白（按 1080 宽计），避免最后一行文字贴边/被圆角切到
+const RADIUS = 48; // 成品图片四角圆角半径（按 1080 宽计，圆角外保持透明）
 const QR_SIZE = 220; // 二维码边长，含四周留白（按 1080 宽计）
 const SLICE = 1000; // 每片截取的页面高度（按 1080 宽排版计）
 
@@ -303,12 +305,25 @@ export async function renderArticleImage(article, link = '') {
     offset += sliceHeight;
   }
 
-  const bottom = contentBottom(page, paperRgb, maxDrawn);
+  const contentEnd = contentBottom(page, paperRgb, maxDrawn);
+  // 页面末尾的 padding 会被 contentBottom 当作底色裁掉，这里补回固定留白，
+  // 不然后一行脚注会紧贴图片底边，微信里长按预览/保存看起来像被截断
+  const bottom = Math.min(maxDrawn, contentEnd + Math.round(BOTTOM_PAD * scaleX));
 
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = qr ? bottom + Math.round(FOOTER * scaleX) : bottom;
   const ctx = canvas.getContext('2d');
+  // 四角圆角：先按圆角矩形裁剪再绘制，圆角之外保持透明（PNG 带 alpha）
+  const radius = Math.min(Math.round(RADIUS * scaleX), canvas.width / 2, canvas.height / 2);
+  ctx.beginPath();
+  ctx.moveTo(radius, 0);
+  ctx.arcTo(canvas.width, 0, canvas.width, canvas.height, radius);
+  ctx.arcTo(canvas.width, canvas.height, 0, canvas.height, radius);
+  ctx.arcTo(0, canvas.height, 0, 0, radius);
+  ctx.arcTo(0, 0, canvas.width, 0, radius);
+  ctx.closePath();
+  ctx.clip();
   ctx.drawImage(page, 0, 0);
   // 大画布在 iOS 上会被浏览器缓存占内存，画完就释放掉
   page.width = 1;
