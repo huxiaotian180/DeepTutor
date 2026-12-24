@@ -503,8 +503,10 @@ body {
   transition: background-color 0.2s var(--ease);
 }
 
-/* 只有开头一批依次入场，延迟设上限，后面的条目很快出现 */
-.book:nth-child(-n + 30) {
+/* 只有开头一批依次入场，延迟设上限，后面的条目很快出现；
+   默认不透明，仅在书架可见时由脚本挂上 .is-entering 才播放入场动画，
+   避免 Safari 在隐藏子树里创建的动画停在首帧导致书架空白 */
+.shelf.is-entering .book:nth-child(-n + 30) {
   opacity: 0;
   animation: book-in 0.45s var(--ease) forwards;
   animation-delay: min(calc(var(--i, 0) * 40ms), 200ms);
@@ -711,7 +713,8 @@ body {
   .shelf-lede.is-panning .shelf-lede-clip { -webkit-mask-image: none; mask-image: none; }
   .shelf-lede.is-panning .shelf-lede-text { animation: none; }
 
-  .book, .book-title {
+  .book, .book-title,
+  .shelf.is-entering .book:nth-child(-n + 30) {
     animation: none;
     opacity: 1;
     transform: none;

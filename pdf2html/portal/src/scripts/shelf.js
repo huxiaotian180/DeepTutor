@@ -179,6 +179,10 @@ function renderShelf() {
     pagerNext.disabled = page === pageCount;
     pagerEl.hidden = false;
   }
+
+  // Safari 对「在 display:none 子树里创建的 CSS 动画」可能一直停在首帧（opacity:0），
+  // 所以只在书架实际可见时才挂入场动画类，避免直接打开文章页时列表被动画卡成空白
+  shelfEl.classList.toggle('is-entering', !shelfView.hidden);
 }
 
 function openSearch() {
@@ -356,6 +360,24 @@ function goShelf() {
   syncRoute();
 }
 
+// 点击品牌名回首页书架：不管当前在文章页还是原文页都直接回书架；
+// 有对应历史标记时按层数后退（书架→文章→原文 时退两层），不多堆历史记录
+function goHome() {
+  const state = history.state || {};
+  if (state.fromShelf && state.fromArticle) {
+    history.go(-2);
+    return;
+  }
+  if (state.fromShelf) {
+    history.go(-1);
+    return;
+  }
+  if (location.hash && location.hash !== '#/') {
+    history.replaceState(null, '', '#/');
+  }
+  syncRoute();
+}
+
 // 从原文返回文章：由文章进入时直接后退，不新增历史记录
 function goArticle() {
   if (history.state && history.state.fromArticle) {
@@ -386,12 +408,7 @@ brand.addEventListener('click', (e) => {
     showToast(SHARE_LOCKED_HINT);
     return;
   }
-  if (isSourceOpen()) goArticle();
-  else if (isViewing()) goShelf();
-  else if (location.hash && location.hash !== '#/') {
-    history.replaceState(null, '', '#/');
-    syncRoute();
-  }
+  goHome();
 });
 
 for (const [f, loading] of [[frame, viewerLoading], [sourceFrame, sourceLoading]]) {
@@ -595,9 +612,10 @@ async function load() {
     shelfEl.innerHTML = `<div class="shelf-state"><strong>书架加载失败</strong>${escapeHtml(err.message || err)}</div>`;
     return;
   }
-  renderShelf();
   ensureShelfEntry();
+  // 先同步路由再渲染书架：直接打开文章时书架处于隐藏状态，渲染时不应启动入场动画
   syncRoute();
+  renderShelf();
   syncLedePan();
 }
 
