@@ -403,16 +403,20 @@ body {
   transform: translate(-50%, 0);
 }
 
-/* 窄屏下顶栏按钮收窄，但保留「分享」「原文」「总结」「主页面」的文字，让入口一眼能认出来 */
+/* 窄屏阅读时整体收紧刊头：品牌名和按钮图标都保留，缩小字号、图标和间距让它们排进一行 */
 @media (max-width: 480px) {
-  .masthead-right { gap: 8px; }
-  .masthead-right .back-btn { padding: 8px 11px 8px 9px; }
-  .share-btn, #source-btn, #sumy-btn { padding: 8px 11px; }
-}
-
-/* 窄屏在阅读时，收起「前沿洞见」文字，给顶栏按钮腾位置 */
-@media (max-width: 480px) {
-  body.is-viewing .brand-name { display: none; }
+  .masthead { padding: 0 12px; gap: 10px; }
+  .masthead-right { gap: 6px; }
+  .brand { gap: 6px; }
+  .brand-mark { width: 20px; height: 20px; }
+  .brand-name { font-size: 15px; letter-spacing: 0.06em; }
+  #share-btn, #back-btn, #source-btn, #sumy-btn {
+    gap: 3px;
+    padding: 8px 9px;
+    font-size: 13px;
+    letter-spacing: 0.02em;
+  }
+  .back-btn svg { width: 14px; height: 14px; flex: none; }
 }
 
 /* ---------- 舞台 ---------- */
@@ -705,17 +709,19 @@ body {
   .search-field input { font-size: 16px; }
 }
 
-/* 较窄屏在阅读时去掉按钮图标，只留文字，四个按钮也不会挤到溢出 */
-@media (max-width: 430px) {
-  body.is-viewing .masthead-right .back-btn svg { display: none; }
-  body.is-viewing .masthead-right .back-btn { padding: 8px 10px; gap: 0; }
-}
-
-/* 超窄屏再收紧刊头留白和按钮间距，容纳四个按钮 */
+/* 超窄屏（360px 以下）再收紧一档字号和间距，品牌名与四个按钮仍能同排 */
 @media (max-width: 360px) {
-  .masthead { padding: 0 10px; gap: 12px; }
-  .masthead-right { gap: 6px; }
-  body.is-viewing .masthead-right .back-btn { padding: 8px 9px; }
+  .masthead { padding: 0 10px; gap: 8px; }
+  .masthead-right { gap: 5px; }
+  .brand { gap: 5px; }
+  .brand-mark { width: 18px; height: 18px; }
+  .brand-name { font-size: 14px; letter-spacing: 0.02em; }
+  #share-btn, #back-btn, #source-btn, #sumy-btn {
+    gap: 2px;
+    padding: 8px 7px;
+    font-size: 12px;
+  }
+  .back-btn svg { width: 13px; height: 13px; }
 }
 
 /* 触屏设备（含横屏）同样固定 16px，避免聚焦输入框时自动放大 */
@@ -724,7 +730,6 @@ body {
 }
 
 @media (max-width: 480px) {
-  .brand-name { font-size: 17px; }
   .search-field input { width: 124px; }
   .book-title { font-size: 1rem; }
 }
