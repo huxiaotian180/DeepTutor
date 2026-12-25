@@ -181,22 +181,22 @@ body {
 .back-btn {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  min-height: 44px;
-  padding: 8px 16px 8px 12px;
+  gap: 5px;
+  min-height: 34px;
+  padding: 6px 12px 6px 9px;
   border: 1px solid var(--line-strong);
   border-radius: 999px;
   background: #ffffff;
   color: var(--ink);
   font-family: var(--sans);
-  font-size: 14px;
+  font-size: 13px;
   letter-spacing: 0.04em;
   cursor: pointer;
   flex: none;
   transition: border-color 0.2s var(--ease), background 0.2s var(--ease), color 0.2s var(--ease);
 }
 
-.back-btn svg { width: 15px; height: 15px; }
+.back-btn svg { width: 13px; height: 13px; }
 
 .back-btn:hover {
   border-color: var(--accent);
@@ -412,11 +412,11 @@ body {
   .brand-name { font-size: 15px; letter-spacing: 0.06em; }
   #share-btn, #back-btn, #source-btn, #sumy-btn {
     gap: 3px;
-    padding: 8px 9px;
-    font-size: 13px;
+    padding: 5px 8px;
+    font-size: 12px;
     letter-spacing: 0.02em;
   }
-  .back-btn svg { width: 14px; height: 14px; flex: none; }
+  .back-btn svg { width: 12px; height: 12px; flex: none; }
 }
 
 /* ---------- 舞台 ---------- */
@@ -718,10 +718,10 @@ body {
   .brand-name { font-size: 14px; letter-spacing: 0.02em; }
   #share-btn, #back-btn, #source-btn, #sumy-btn {
     gap: 2px;
-    padding: 8px 7px;
-    font-size: 12px;
+    padding: 5px 7px;
+    font-size: 11.5px;
   }
-  .back-btn svg { width: 13px; height: 13px; }
+  .back-btn svg { width: 11px; height: 11px; }
 }
 
 /* 触屏设备（含横屏）同样固定 16px，避免聚焦输入框时自动放大 */
