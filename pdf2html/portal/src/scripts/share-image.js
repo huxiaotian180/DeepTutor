@@ -12,16 +12,21 @@ const MAX_SCALE = 2; // 输出放大倍数上限（按 1080 宽计，即最宽 2
 // 桌面浏览器则大得多，可以按 2 倍输出，长图文字更清晰
 const MOBILE_BUDGET = { area: 14000000, height: 15000 };
 const DESKTOP_BUDGET = { area: 48000000, height: 22000 };
-const FOOTER = 330; // 图片底部二维码区域的高度（按 1080 宽计）
-const BOTTOM_PAD = 48; // 正文末尾保留的底部留白（按 1080 宽计），避免最后一行文字贴边/被圆角切到
+const FOOTER = 240; // 图片底部品牌卡片区域的高度（按 1080 宽计）
+const FOOTER_PAD_X = 72; // 品牌卡片的左右留白（按 1080 宽计）
+const FOOTER_GAP = 56; // 左侧文字与右侧二维码之间的间距（按 1080 宽计）
+const BOTTOM_PAD = 24; // 正文末尾保留的底部留白（按 1080 宽计），避免最后一行文字贴边/被圆角切到
 const RADIUS = 48; // 成品图片四角圆角半径（按 1080 宽计，圆角外保持透明）
 const QR_SIZE = 220; // 二维码边长，含四周留白（按 1080 宽计）
 const SLICE = 1000; // 每片截取的页面高度（按 1080 宽排版计）
+const VIEW_WIDTH = 1080; // 原文页「当前屏幕」分享图的输出宽度
+const FADE_RATIO = 1 / 3; // 原文片段上下渐隐遮罩各占图片高度的比例，只留中间三分之一清晰
 
-// 生成一份干净的页面：去掉脚本和悬浮的阅读进度条，保留清单的勾选状态
-function buildPage(article) {
+// 生成一份干净的页面：去掉脚本和悬浮元素（阅读进度条、原文页的「全部展开」），
+// 分享图里也不带总结页页尾的 AI 免责声明行（.footer-note）；保留清单的勾选状态
+function buildPage(article, targetWidth = WIDTH) {
   const clone = article.documentElement.cloneNode(true);
-  clone.querySelectorAll('script, .read-progress').forEach((el) => el.remove());
+  clone.querySelectorAll('script, .read-progress, .fold-fab, .footer-note').forEach((el) => el.remove());
 
   const inputs = article.querySelectorAll('input[type="checkbox"]');
   clone.querySelectorAll('input[type="checkbox"]').forEach((input, i) => {
@@ -29,9 +34,9 @@ function buildPage(article) {
     else input.removeAttribute('checked');
   });
 
-  // 测量用的隐藏 iframe 固定 1080 宽：把 viewport 显式钉在 1080，避免手机浏览器按设备屏宽排版
+  // 排版用的 viewport 显式钉在目标宽度，避免手机浏览器按设备屏宽排版
   clone.querySelectorAll('meta[name="viewport"]').forEach((meta) => {
-    meta.setAttribute('content', `width=${WIDTH}, initial-scale=1`);
+    meta.setAttribute('content', `width=${targetWidth}, initial-scale=1`);
   });
 
   return clone;
@@ -130,15 +135,48 @@ function loadImage(src) {
   });
 }
 
-// 单片 SVG：按排版尺寸（1080 × sliceHeight）原尺寸输出，不做 viewBox 缩放。
+// 单片 SVG：按排版尺寸（width × sliceHeight）原尺寸输出，不做 viewBox 缩放。
 // Safari / iOS WebKit 在 SVG 图片里绘制 foreignObject 时会忽略根 svg 的 viewBox 缩放，
 // 所以放大统一交给 drawImage 的目标区域完成
-function sliceSvg(html, sliceHeight, paperColor) {
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${sliceHeight}"`
-    + ` viewBox="0 0 ${WIDTH} ${sliceHeight}" preserveAspectRatio="none">`
-    + `<rect x="0" y="0" width="${WIDTH}" height="${sliceHeight}" fill="${paperColor}"/>`
-    + `<foreignObject x="0" y="0" width="${WIDTH}" height="${sliceHeight}">${html}</foreignObject>`
+function sliceSvg(html, sliceHeight, paperColor, width = WIDTH) {
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${sliceHeight}"`
+    + ` viewBox="0 0 ${width} ${sliceHeight}" preserveAspectRatio="none">`
+    + `<rect x="0" y="0" width="${width}" height="${sliceHeight}" fill="${paperColor}"/>`
+    + `<foreignObject x="0" y="0" width="${width}" height="${sliceHeight}">${html}</foreignObject>`
     + '</svg>';
+}
+
+// 按四角圆角裁剪画布：圆角之外保持透明（PNG 带 alpha）
+function clipRounded(ctx, width, height) {
+  const radius = Math.min(Math.round(RADIUS * (width / WIDTH)), width / 2, height / 2);
+  ctx.beginPath();
+  ctx.moveTo(radius, 0);
+  ctx.arcTo(width, 0, width, height, radius);
+  ctx.arcTo(width, height, 0, height, radius);
+  ctx.arcTo(0, height, 0, 0, radius);
+  ctx.arcTo(0, 0, width, 0, radius);
+  ctx.closePath();
+  ctx.clip();
+}
+
+// 原文片段上下边缘的渐隐遮罩：上方/下方还有内容时才淡出，上下各淡出 1/3，只留中间 1/3 清晰显示
+function drawFades(ctx, rgb, height, top, bottom) {
+  const color = (alpha) => `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${alpha})`;
+  const fadeHeight = Math.max(1, Math.round(height * FADE_RATIO));
+  if (top) {
+    const gradient = ctx.createLinearGradient(0, 0, 0, fadeHeight);
+    gradient.addColorStop(0, color(0.96));
+    gradient.addColorStop(1, color(0));
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, ctx.canvas.width, fadeHeight);
+  }
+  if (bottom) {
+    const gradient = ctx.createLinearGradient(0, height - fadeHeight, 0, height);
+    gradient.addColorStop(0, color(0));
+    gradient.addColorStop(1, color(0.96));
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, height - fadeHeight, ctx.canvas.width, fadeHeight);
+  }
 }
 
 // 是否是手机/平板：这类环境的 Canvas 面积上限按保守值处理
@@ -171,30 +209,110 @@ function canAllocateCanvas(width, height) {
   }
 }
 
-// 在图片最下方居中画一个二维码，下面配一行说明文字
-function drawFooter(canvas, qr, top, scale, background) {
+// 把一段文字按宽度折行，最多 maxLines 行；放不下时最后一行末尾加省略号
+function wrapLines(ctx, text, maxWidth, maxLines) {
+  const chars = Array.from(String(text || ''));
+  const lines = [];
+  let line = '';
+  for (let i = 0; i < chars.length; i += 1) {
+    const candidate = line + chars[i];
+    if (line && ctx.measureText(candidate).width > maxWidth) {
+      if (lines.length === maxLines - 1) {
+        const tail = Array.from(line);
+        while (tail.length && ctx.measureText(`${tail.join('')}…`).width > maxWidth) tail.pop();
+        lines.push(`${tail.join('')}…`);
+        return lines;
+      }
+      lines.push(line);
+      line = chars[i];
+    } else {
+      line = candidate;
+    }
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+
+// 逐字绘制并拉开字距（canvas 没有 letter-spacing）
+function drawSpacedText(ctx, text, x, centerY, spacing) {
+  let cursor = x;
+  for (const ch of Array.from(String(text || ''))) {
+    ctx.fillText(ch, cursor, centerY);
+    cursor += ctx.measureText(ch).width + spacing;
+  }
+}
+
+// 品牌标记：仿站标的双竖条（左淡右深），返回绘制占用的宽度
+function drawBrandMark(ctx, x, centerY, scale) {
+  const barW = Math.max(2, Math.round(9 * scale));
+  const barH = Math.round(26 * scale);
+  const gap = Math.max(1, Math.round(3 * scale));
+  const radius = Math.round(3 * scale);
+  const y = Math.round(centerY - barH / 2);
+  const drawBar = (bx, alpha) => {
+    ctx.fillStyle = `rgba(34, 66, 58, ${alpha})`;
+    ctx.beginPath();
+    if (typeof ctx.roundRect === 'function') ctx.roundRect(bx, y, barW, barH, radius);
+    else ctx.rect(bx, y, barW, barH);
+    ctx.fill();
+  };
+  drawBar(x, 0.38);
+  drawBar(x + barW + gap, 0.82);
+  return barW * 2 + gap;
+}
+
+// 在图片底部画品牌卡片：左侧「前沿洞见」+ 文章标题（最多两行），右侧二维码（不带二维码时右侧留空）
+function drawFooter(canvas, qr, top, scale, background, title) {
   const ctx = canvas.getContext('2d');
   const h = canvas.height - top;
   ctx.fillStyle = background;
   ctx.fillRect(0, top, canvas.width, h);
 
-  // 每个模块取整数像素，避免缩放后边缘发虚；四周各留 4 个模块的空白
-  const modules = qr.length + 8;
-  const cell = Math.max(1, Math.floor((QR_SIZE * scale) / modules));
-  const size = cell * modules;
-  const x = Math.round((canvas.width - size) / 2);
-  const y = top + Math.round((h - size - 44 * scale) / 2);
-  ctx.fillStyle = '#1f2a24';
-  qr.forEach((row, ry) => {
-    row.forEach((v, rx) => {
-      if (v) ctx.fillRect(x + (rx + 4) * cell, y + (ry + 4) * cell, cell, cell);
-    });
-  });
+  const padX = Math.round(FOOTER_PAD_X * scale);
 
-  ctx.fillStyle = '#5c665f';
-  ctx.font = `${Math.round(26 * scale)}px "PingFang SC", "Helvetica Neue", Arial, sans-serif`;
-  ctx.textAlign = 'center';
-  ctx.fillText('长按识别二维码，阅读全文', canvas.width / 2, y + size + 34 * scale);
+  // 每个模块取整数像素，避免缩放后边缘发虚；四周各留 4 个模块的空白
+  let qrSide = 0;
+  if (qr) {
+    const modules = qr.length + 8;
+    const cell = Math.max(1, Math.floor((QR_SIZE * scale) / modules));
+    qrSide = cell * modules;
+    const x = canvas.width - padX - qrSide;
+    const y = top + Math.round((h - qrSide) / 2);
+    ctx.fillStyle = '#1f2a24';
+    qr.forEach((row, ry) => {
+      row.forEach((v, rx) => {
+        if (v) ctx.fillRect(x + (rx + 4) * cell, y + (ry + 4) * cell, cell, cell);
+      });
+    });
+  }
+
+  // 左侧文字列：品牌一行 + 标题最多两行，整体在卡片里垂直居中
+  const maxWidth = canvas.width - padX * 2 - (qrSide ? qrSide + Math.round(FOOTER_GAP * scale) : 0);
+  const brandSize = Math.round(26 * scale);
+  const brandLine = Math.round(34 * scale);
+  const brandGap = Math.round(18 * scale);
+  const titleSize = Math.round(40 * scale);
+  const titleLine = Math.round(56 * scale);
+  const titleFont = `600 ${titleSize}px "Songti SC", "Noto Serif SC", "Source Han Serif SC", "STSong", Georgia, serif`;
+
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.font = titleFont;
+  const lines = wrapLines(ctx, title, maxWidth, 2);
+  const textHeight = brandLine + brandGap + lines.length * titleLine;
+  let y = top + Math.round((h - textHeight) / 2);
+
+  const markW = drawBrandMark(ctx, padX, y + brandLine / 2, scale);
+  ctx.fillStyle = '#22423a';
+  ctx.font = `600 ${brandSize}px "PingFang SC", "Helvetica Neue", Arial, sans-serif`;
+  drawSpacedText(ctx, '前沿洞见', padX + markW + Math.round(12 * scale), y + brandLine / 2, Math.round(4 * scale));
+  y += brandLine + brandGap;
+
+  ctx.fillStyle = '#1f2a24';
+  ctx.font = titleFont;
+  lines.forEach((line, i) => {
+    ctx.fillText(line, padX, y + i * titleLine + titleLine / 2);
+  });
 }
 
 // 判断一行像素是否都是页面底色（或透明）
@@ -244,15 +362,16 @@ function sliceHasContent(canvas, top, bottom, background) {
 /**
  * @param {Document} article 文章 iframe 的 document
  * @param {string} link 二维码指向的链接；传空字符串则图片底部不带二维码
+ * @param {{ title?: string }} options title 用于底部卡片的文章标题
  * @returns {Promise<{ dataUrl: string, width: number, height: number }>}
  */
-export async function renderArticleImage(article, link = '') {
+export async function renderArticleImage(article, link = '', options = {}) {
   const qr = link ? encodeQr(link) : null;
   const { css: paperColor, rgb: paperRgb } = pagePaperColor(article);
   const pageDoc = buildPage(article);
   // 先按 1 倍排一次版量出高度，用来确定放大倍数
   const { height: pageHeight } = await measure(serialize(pageDoc));
-  const total = pageHeight + 8 + (qr ? FOOTER : 0);
+  const total = pageHeight + 8 + FOOTER;
   // 放大倍数受浏览器 Canvas 的像素面积和单边长度上限约束；桌面端按 2 倍输出，上限不够再回退到手机档
   const mobile = isTouchMobile();
   let budget = mobile ? MOBILE_BUDGET : DESKTOP_BUDGET;
@@ -312,22 +431,84 @@ export async function renderArticleImage(article, link = '') {
 
   const canvas = document.createElement('canvas');
   canvas.width = width;
-  canvas.height = qr ? bottom + Math.round(FOOTER * scaleX) : bottom;
+  canvas.height = bottom + Math.round(FOOTER * scaleX);
   const ctx = canvas.getContext('2d');
-  // 四角圆角：先按圆角矩形裁剪再绘制，圆角之外保持透明（PNG 带 alpha）
-  const radius = Math.min(Math.round(RADIUS * scaleX), canvas.width / 2, canvas.height / 2);
-  ctx.beginPath();
-  ctx.moveTo(radius, 0);
-  ctx.arcTo(canvas.width, 0, canvas.width, canvas.height, radius);
-  ctx.arcTo(canvas.width, canvas.height, 0, canvas.height, radius);
-  ctx.arcTo(0, canvas.height, 0, 0, radius);
-  ctx.arcTo(0, 0, canvas.width, 0, radius);
-  ctx.closePath();
-  ctx.clip();
+  clipRounded(ctx, canvas.width, canvas.height);
   ctx.drawImage(page, 0, 0);
   // 大画布在 iOS 上会被浏览器缓存占内存，画完就释放掉
   page.width = 1;
   page.height = 1;
-  if (qr) drawFooter(canvas, qr, bottom, scaleX, paperColor);
+  drawFooter(canvas, qr, bottom, scaleX, paperColor, options.title || '');
   return { dataUrl: canvas.toDataURL('image/png'), width, height: canvas.height };
+}
+
+/**
+ * 把原文页「当前屏幕上看到的那一屏」转成分享图：按 iframe 的实际视口尺寸重新排版、整屏截取，
+ * 上下边缘按是否还有更多内容渐隐，底部同样是品牌卡片——所见即所得，不自动展开章节。
+ * @param {Document} article 原文 iframe 的 document
+ * @param {string} link 二维码指向的链接；传空字符串则图片底部不带二维码
+ * @param {{ title?: string }} options title 用于底部卡片的文章标题
+ * @returns {Promise<{ dataUrl: string, width: number, height: number }>}
+ */
+export async function renderVisibleImage(article, link = '', options = {}) {
+  const win = article.defaultView || window;
+  const root = article.scrollingElement || article.documentElement;
+  const layoutWidth = Math.max(1, Math.round(root.clientWidth || win.innerWidth));
+  const viewportHeight = Math.max(1, Math.round(root.clientHeight || win.innerHeight));
+  const scrollTop = Math.max(0, root.scrollTop || 0);
+  const hasAbove = scrollTop > 1;
+  const hasBelow = scrollTop + viewportHeight < (root.scrollHeight || 0) - 1;
+
+  // 横向只取正文栏：宽屏下原文 720 版心居中，整屏宽截图会两侧大片空白、字很小；
+  // 裁到 article 自己的左右边界，内容与屏幕所见一致但版面铺满
+  const articleEl = article.querySelector('article') || article.body;
+  const rect = articleEl.getBoundingClientRect();
+  const cropLeft = Math.max(0, Math.floor(rect.left));
+  const cropWidth = Math.max(1, Math.min(layoutWidth - cropLeft, Math.ceil(rect.right) - cropLeft));
+
+  const qr = link ? encodeQr(link) : null;
+  const { css: paperColor, rgb: paperRgb } = pagePaperColor(article);
+  const pageDoc = buildPage(article, layoutWidth);
+  // 分享图里去掉原文页的卡片边框与章节分隔线，只留文字和蒙尘，版面更干净
+  // pageDoc 是 cloneNode 出来的 <html> 元素（不是 Document），创建节点要用 article（Document）
+  const cleanStyle = article.createElement('style');
+  cleanStyle.textContent = '.chapters { border: 0 !important; border-radius: 0 !important; padding: 0 !important; }'
+    + ' .chapter + .chapter { box-shadow: none !important; }'
+    + ' .chapter-toggle { border-radius: 0 !important; }';
+  pageDoc.querySelector('head').appendChild(cleanStyle);
+  const scale = VIEW_WIDTH / cropWidth;
+  const pageHeight = Math.round(viewportHeight * scale);
+
+  // 按原视口排版（保证折行与屏幕一致）、逐片绘制时横向裁到正文栏
+  // （分片规则与整页长图相同，避免 WebKit 栅格化超长 foreignObject 时截断）
+  const page = document.createElement('canvas');
+  page.width = VIEW_WIDTH;
+  page.height = pageHeight;
+  const pageCtx = page.getContext('2d');
+  pageCtx.imageSmoothingEnabled = true;
+  pageCtx.imageSmoothingQuality = 'high';
+  pageCtx.fillStyle = paperColor;
+  pageCtx.fillRect(0, 0, VIEW_WIDTH, pageHeight);
+
+  for (let offset = 0; offset < viewportHeight; offset += SLICE) {
+    const sliceHeight = Math.min(SLICE, Math.ceil(viewportHeight - offset));
+    const svg = sliceSvg(buildSliceHtml(pageDoc, scrollTop + offset, paperColor), sliceHeight, paperColor, layoutWidth);
+    const image = await loadImage(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`);
+    const y0 = Math.round(offset * scale);
+    const y1 = Math.min(pageHeight, Math.round((offset + sliceHeight) * scale));
+    pageCtx.drawImage(image, cropLeft, 0, cropWidth, sliceHeight, 0, y0, VIEW_WIDTH, y1 - y0);
+  }
+
+  const canvas = document.createElement('canvas');
+  canvas.width = VIEW_WIDTH;
+  canvas.height = pageHeight + FOOTER;
+  const ctx = canvas.getContext('2d');
+  clipRounded(ctx, canvas.width, canvas.height);
+  ctx.drawImage(page, 0, 0);
+  // 大画布在 iOS 上会被浏览器缓存占内存，画完就释放掉
+  page.width = 1;
+  page.height = 1;
+  drawFades(ctx, paperRgb, pageHeight, hasAbove, hasBelow);
+  drawFooter(canvas, qr, pageHeight, 1, paperColor, options.title || '');
+  return { dataUrl: canvas.toDataURL('image/png'), width: VIEW_WIDTH, height: canvas.height };
 }

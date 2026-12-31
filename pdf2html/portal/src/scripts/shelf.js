@@ -2,7 +2,7 @@
 // 顶部搜索按钮：按标题模糊搜索（空格分词，支持有序子序列匹配）
 // 「分享」按钮：把当前文章画成一张图片，供微信内长按转发或下载
 
-import { renderArticleImage } from './share-image.js';
+import { renderArticleImage, renderVisibleImage } from './share-image.js';
 
 const shelfView = document.getElementById('shelf-view');
 const shelfEl = document.getElementById('shelf');
@@ -319,7 +319,7 @@ function showSource(doc) {
   sumyViewer.hidden = true;
   backBtn.hidden = false;
   backLabel.textContent = '返回文章';
-  shareBtn.hidden = true;
+  shareBtn.hidden = false;
   closeShare();
   sourceBtn.hidden = true;
   sourceBtn.disabled = false;
@@ -327,6 +327,8 @@ function showSource(doc) {
   docCount.hidden = true;
   document.body.classList.add('is-viewing');
 
+  sourceFrame.dataset.slug = doc.slug;
+  sourceFrame.title = `${doc.title} · 原文`;
   showInFrame(sourceFrame, sourceLoading, new URL(doc.source, location.href).href);
   document.title = `${doc.title} · 原文 · 前沿洞见`;
 }
@@ -539,29 +541,37 @@ function closeShare() {
 async function openShare(withQr) {
   const route = currentRoute();
   const onSumy = isSumyOpen();
-  const activeFrame = onSumy ? sumyFrame : frame;
+  const onSource = isSourceOpen();
+  const activeFrame = onSource ? sourceFrame : onSumy ? sumyFrame : frame;
   const doc = docsBySlug.get(route.slug) || docsBySlug.get(activeFrame.dataset.slug);
   if (!doc || !shareDialog.hidden || shareBusy) return;
   if (onSumy && !doc.sumy) return;
+  if (onSource && !doc.source) return;
   shareBusy = true;
   shareDialog.hidden = false;
   shareCopy.disabled = true;
   shareImage.hidden = true;
-  shareTip.textContent = onSumy ? '正在生成总结页的长图…' : '正在生成整篇文章的长图…';
+  shareImage.parentElement.classList.remove('is-fit');
+  shareTip.textContent = onSource
+    ? '正在生成原文的长图…'
+    : onSumy ? '正在生成总结页的长图…' : '正在生成整篇文章的长图…';
   try {
     // 分享链接带上 ?share=1：扫码打开的人进游客模式，不能回到书架或再次分享
     let link = '';
     if (withQr) {
       const shareUrl = new URL(location.href);
       shareUrl.searchParams.set('share', '1');
-      shareUrl.hash = hrefFor(onSumy ? 'sumy' : 'view', doc);
+      shareUrl.hash = hrefFor(onSource ? 'source' : onSumy ? 'sumy' : 'view', doc);
       link = shareUrl.href;
     }
-    const { dataUrl } = await renderArticleImage(activeFrame.contentDocument, link);
+    // 原文页分享「当前屏幕上看到的那一屏」并带上下渐隐；文章页/总结页仍截整页长图
+    const { dataUrl, width: imageWidth, height: imageHeight } = onSource
+      ? await renderVisibleImage(activeFrame.contentDocument, link, { title: doc.title })
+      : await renderArticleImage(activeFrame.contentDocument, link, { title: doc.title });
     if (shareDialog.hidden) return;
     const blob = await (await fetch(dataUrl)).blob();
     if (shareDialog.hidden) return;
-    const fileName = `${shareFileTitle(doc.title)}${onSumy ? '-总结' : ''}.png`;
+    const fileName = `${shareFileTitle(doc.title)}${onSource ? '-原文' : onSumy ? '-总结' : ''}.png`;
     // 用 blob 地址而不是 data 地址：手机浏览器不认 data 链接上的 download 文件名，
     // 会把图片存成一串哈希且没有扩展名；blob 地址配 download 才会按主题名保存
     releaseShareDownloadUrl();
@@ -569,6 +579,8 @@ async function openShare(withQr) {
     // 预览图：微信里长按保存/转发 blob 地址的图片可能拿不到完整数据，改用自带整张图片的 data URL；
     // 其他浏览器仍用 blob 地址（渲染更稳定且不占一个大字符串），下载链接始终用 blob 地址保留文件名
     shareImage.src = isWeChat ? dataUrl : shareDownloadUrl;
+    // 原文卡片比较短：按比例缩到预览框内整张显示，不再出现滚动条；整页长图仍上下滚动查看
+    shareImage.parentElement.classList.toggle('is-fit', imageHeight / imageWidth <= 2);
     shareImage.hidden = false;
     // WebKit 会保留隐藏前预览框的滚动位置，再次打开分享时把预览滚回顶部
     const preview = shareImage.parentElement;

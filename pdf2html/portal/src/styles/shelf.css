@@ -299,6 +299,18 @@ body {
 
 .share-preview img[hidden] { display: none; }
 
+/* 短卡片图（原文分享）：整张按比例缩进预览框，不出现滚动条 */
+.share-preview.is-fit {
+  overflow: hidden;
+  align-items: center;
+}
+
+.share-preview.is-fit img {
+  max-height: min(64vh, 820px);
+  width: auto;
+  max-width: 100%;
+}
+
 .share-tip {
   margin: 0;
   text-align: center;
